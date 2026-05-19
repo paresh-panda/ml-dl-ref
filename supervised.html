@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Supervised Learning — Deep Dive Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0f14;--bg2:#12161d;--bg3:#1a1f28;--bg4:#222836;--border:#2a3141;--text:#e2e8f0;--text2:#8892a4;--text3:#4e5a6e;--page-color:#5ba4f5}
+html.light{--bg:#f4f6f9;--bg2:#ffffff;--bg3:#edf0f5;--bg4:#e2e7ef;--border:#d0d8e8;--text:#1a2030;--text2:#4a5568;--text3:#9aa5b4}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh}
+.sidebar{width:252px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);padding:22px 14px 24px;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.back-link{display:inline-flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);text-decoration:none;padding:6px 8px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);margin-bottom:16px;transition:color .15s}
+.back-link:hover{color:var(--text2)}
+.sb-title{font-family:'DM Serif Display',serif;font-size:18px;line-height:1.15;color:var(--text);margin-bottom:3px}
+.sb-count{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.toc-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;padding-left:4px}
+.toc-link{display:block;font-size:12px;color:var(--text2);text-decoration:none;padding:5px 8px;border-radius:5px;margin-bottom:1px;transition:background .12s,color .12s;border-left:2px solid transparent;line-height:1.3}
+.toc-link:hover,.toc-link.active{background:var(--bg3);color:var(--text);border-left-color:var(--page-color)}
+.sb-divider{height:1px;background:var(--border);margin:12px 0}
+.theme-row{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:auto;padding-top:12px}
+.t-track{position:relative;width:40px;height:22px;background:var(--bg4);border:1px solid var(--border);border-radius:100px;flex-shrink:0}
+.t-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--text3);transition:transform .2s,background .2s}
+html.light .t-track{background:#dbeafe;border-color:#93c5fd}html.light .t-thumb{transform:translateX(18px);background:#2563eb}
+.t-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.main{margin-left:252px;flex:1;padding:44px 44px 80px;min-height:100vh}
+.page-hdr{margin-bottom:40px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.page-hdr h1{font-family:'DM Serif Display',serif;font-size:30px;color:var(--text);margin-bottom:6px}
+.page-hdr p{font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace;line-height:1.6}
+.algo-section{padding:36px 0;border-bottom:1px solid var(--border)}
+.algo-section:last-child{border-bottom:none}
+.badge-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cat-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:color-mix(in srgb,var(--page-color) 12%,transparent);color:var(--page-color);border:1px solid color-mix(in srgb,var(--page-color) 28%,transparent)}
+.diff-F{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#3ecf7e18;color:#3ecf7e;border:1px solid #3ecf7e33}
+.diff-I{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f5a74218;color:#f5a742;border:1px solid #f5a74233}
+.diff-A{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f0756018;color:#f07560;border:1px solid #f0756033}
+.algo-title{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text);margin-bottom:6px}
+.algo-tagline{font-size:14px;color:var(--text2);font-style:italic;margin-bottom:24px;line-height:1.55}
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.block{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.block.full{grid-column:1/-1}
+.block h3{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.block p,.block li{font-size:13px;line-height:1.75;color:var(--text2)}
+.block p+p{margin-top:8px}
+.math-pre{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--page-color);border-radius:0 6px 6px 0;padding:11px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.8;white-space:pre;overflow-x:auto;margin-top:10px}
+.code-pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 15px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.75;white-space:pre;overflow-x:auto;margin-top:10px}
+.steps-ol{padding-left:18px;margin-top:6px}
+.steps-ol li{font-size:13px;line-height:1.7;color:var(--text2);margin-bottom:6px;padding-left:4px}
+.steps-ol li strong{color:var(--text);font-weight:500}
+.concepts-dl{margin-top:6px}
+.concepts-dl dt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--page-color);margin-top:10px;margin-bottom:2px}
+.concepts-dl dt:first-child{margin-top:0}
+.concepts-dl dd{font-size:12.5px;color:var(--text2);line-height:1.6;margin-left:0;padding-left:10px;border-left:2px solid var(--border)}
+.uc-list{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.uc-list li{font-size:13px;color:var(--text2);line-height:1.6;padding:8px 12px;background:var(--bg3);border-radius:6px;border-left:3px solid var(--page-color)}
+.uc-list li strong{color:var(--text);display:block;font-size:10.5px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.pitfall-list{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.pitfall-list li{font-size:12.5px;color:var(--text2);line-height:1.6;padding:7px 12px;border-radius:5px;background:rgba(240,117,96,.06);border-left:3px solid #f07560}
+.pitfall-list li strong{color:#f07560;font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px}
+.see-also{margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.see-also-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.see-also a{font-size:11px;font-family:'IBM Plex Mono',monospace;padding:3px 9px;border-radius:100px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);text-decoration:none;transition:color .12s,border-color .12s}
+.see-also a:hover{color:var(--page-color);border-color:var(--page-color)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:820px){.sidebar{display:none}.main{margin-left:0;padding:24px 16px 40px}.blocks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a href="index.html" class="back-link">← Back to Index</a>
+  <div class="sb-title">Supervised<br>Learning</div>
+  <div class="sb-count">15 algorithms</div>
+  <div class="toc-label">Algorithms</div>
+  <a class="toc-link" href="#linear-reg">Linear Regression</a>
+  <a class="toc-link" href="#logistic-reg">Logistic Regression</a>
+  <a class="toc-link" href="#decision-tree">Decision Tree</a>
+  <a class="toc-link" href="#random-forest">Random Forest</a>
+  <a class="toc-link" href="#svm">Support Vector Machine</a>
+  <a class="toc-link" href="#gradient-boosting">Gradient Boosting</a>
+  <a class="toc-link" href="#knn">K-Nearest Neighbors</a>
+  <a class="toc-link" href="#naive-bayes">Naive Bayes</a>
+  <a class="toc-link" href="#gaussian-process">Gaussian Process</a>
+  <a class="toc-link" href="#lightgbm">LightGBM / CatBoost</a>
+  <a class="toc-link" href="#quantile-reg">Quantile Regression</a>
+  <a class="toc-link" href="#multilabel">Multi-label Classification</a>
+  <a class="toc-link" href="#survival-analysis">Survival Analysis</a>
+  <a class="toc-link" href="#bayesian-lr">Bayesian Linear Regression</a>
+  <a class="toc-link" href="#isotonic-reg">Isotonic Regression</a>
+  <div class="sb-divider"></div>
+  <div class="theme-row" onclick="toggleTheme()">
+    <div class="t-track"><div class="t-thumb"></div></div>
+    <span class="t-lbl" id="themeLabel">Dark mode</span>
+  </div>
+</aside>
+
+<main class="main">
+<div class="page-hdr">
+  <h1>Supervised Learning</h1>
+  <p>15 algorithms · principle · math · steps · key concepts · use cases · code · pitfalls</p>
+</div>
+
+<!-- ═══ LINEAR REGRESSION ═══ -->
+<section class="algo-section" id="linear-reg">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Linear Regression</h2>
+  <p class="algo-tagline">Model a continuous output as a weighted sum of input features, minimising squared residuals.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Linear regression assumes the expected value of y is a linear function of the input features. It estimates a vector of weights <em>w</em> such that the hyperplane ŷ = Xw sits as close as possible to all training targets under the squared-error metric. Ordinary Least Squares (OLS) guarantees the unique minimum-variance unbiased estimator under the Gauss-Markov assumptions: linearity, homoscedasticity, independence of errors, and no perfect multicollinearity.</p>
+      <p>When assumptions hold, the normal equations give an exact closed-form solution. When n and p are large, gradient descent is preferred. Ridge and Lasso add regularisation by penalising the weight norm, trading a small increase in bias for a large reduction in variance.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Model:       ŷ = Xw,  w = [w₀, w₁, …, wₙ]ᵀ
+Loss (MSE):  L = (1/n)||y − Xw||²
+Normal eq:   w* = (XᵀX)⁻¹Xᵀy
+Gradient:    ∂L/∂w = −(2/n)Xᵀ(y − Xw)
+Ridge:       L + λ||w||²    (L2 penalty)
+Lasso:       L + λ||w||₁   (L1 penalty, sparse)
+R²:          1 − SSres/SStot
+Adjusted R²: 1 − (1−R²)(n−1)/(n−p−1)</div>
+    </div>
+    <div class="block">
+      <h3>Algorithm Steps</h3>
+      <ol class="steps-ol">
+        <li><strong>Prepare data:</strong> impute missing values, standardise numerical features (zero mean, unit variance), encode categoricals.</li>
+        <li><strong>Augment design matrix:</strong> prepend a column of ones for the intercept term w₀.</li>
+        <li><strong>Solve:</strong> normal equations for small n; gradient descent or mini-batch SGD for large n; iteratively-reweighted least squares (IRLS) for weighted regression.</li>
+        <li><strong>Diagnose residuals:</strong> plot residuals vs fitted values (homoscedasticity), Q-Q plot (normality), scale-location (heteroscedasticity).</li>
+        <li><strong>Regularise if needed:</strong> Ridge for collinear features; Lasso for automatic feature selection; ElasticNet as a compromise.</li>
+        <li><strong>Report:</strong> coefficients with confidence intervals, p-values, R², adjusted R², RMSE on held-out data.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Residuals</dt><dd>Differences yᵢ − ŷᵢ. Should be i.i.d. N(0,σ²) under OLS assumptions.</dd>
+        <dt>R² / Adjusted R²</dt><dd>Fraction of variance explained. Adjusted penalises extra features.</dd>
+        <dt>Multicollinearity</dt><dd>Correlated predictors inflate coefficient variance. Diagnose with VIF > 5-10.</dd>
+        <dt>Heteroscedasticity</dt><dd>Non-constant residual variance. Violates OLS; use WLS or log-transform target.</dd>
+        <dt>Leverage &amp; Cook's D</dt><dd>Identify influential observations that disproportionately affect the fit.</dd>
+        <dt>BLUE</dt><dd>Best Linear Unbiased Estimator — OLS under Gauss-Markov, minimum variance among linear unbiased estimators.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Use Cases</h3>
+      <ul class="uc-list">
+        <li><strong>House Price Prediction</strong>Square footage, bedrooms, location as features → sale price. Coefficient of location feature = marginal price of location.</li>
+        <li><strong>Demand Forecasting</strong>Trend + seasonal dummies + promotions → unit sales. Coefficients directly interpretable as uplift per variable.</li>
+        <li><strong>A/B Test Effect Estimation</strong>Treatment indicator + covariates → outcome. OLS with controls gives lower-variance ATE estimate than raw difference.</li>
+        <li><strong>Engineering Calibration</strong>Sensor output → true physical quantity. Linear calibration curves ubiquitous in metrology.</li>
+        <li><strong>Finance: Factor Models</strong>Fama-French factors → stock returns. Factor loadings (betas) are OLS coefficients.</li>
+      </ul>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Ridge regression pipeline with cross-validation</span>
+from sklearn.linear_model import RidgeCV
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import mean_squared_error, r2_score
+import numpy as np
+
+pipe = Pipeline([
+    ('scaler', StandardScaler()),
+    ('model', RidgeCV(alphas=[0.01, 0.1, 1.0, 10.0], cv=5))
+])
+pipe.fit(X_train, y_train)
+y_pred = pipe.predict(X_test)
+
+print(f"Best alpha : {pipe['model'].alpha_:.4f}")
+print(f"R²         : {r2_score(y_test, y_pred):.4f}")
+print(f"RMSE       : {np.sqrt(mean_squared_error(y_test, y_pred)):.4f}")
+print(f"Coefs      : {dict(zip(feature_names, pipe['model'].coef_))}")</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Outliers dominate MSE</strong>A single outlier has squared influence. Use Huber loss (sklearn HuberRegressor) or remove confirmed errors.</li>
+        <li><strong>Extrapolation is dangerous</strong>Linear assumption breaks outside the training distribution. Confidence intervals widen rapidly past the data range.</li>
+        <li><strong>Ignoring interactions</strong>Linear model misses x₁·x₂ effects. Add interaction terms explicitly or use polynomial features.</li>
+        <li><strong>Not scaling before Ridge/Lasso</strong>Regularisation penalises all coefficients equally; if features have different scales, penalty is unfair. Always standardise first.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="evaluation.html#regularization">L1 &amp; L2 Regularisation</a>
+    <a href="#logistic-reg">Logistic Regression</a>
+    <a href="#bayesian-lr">Bayesian Linear Regression</a>
+    <a href="stats.html#calibration">Calibration</a>
+  </div>
+</section>
+
+<!-- ═══ LOGISTIC REGRESSION ═══ -->
+<section class="algo-section" id="logistic-reg">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Logistic Regression</h2>
+  <p class="algo-tagline">A Generalised Linear Model that maps a linear predictor through the sigmoid to produce calibrated class probabilities.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Logistic regression models the log-odds of the positive class as a linear function of features: log[p/(1-p)] = wᵀx. Applying the inverse logit (sigmoid) gives a probability between 0 and 1. The model is trained via Maximum Likelihood Estimation — finding weights that maximise the probability of observing the training labels, equivalent to minimising binary cross-entropy.</p>
+      <p>Despite the name, this is a classification model. The decision boundary is the hyperplane where wᵀx = 0, making it linear in feature space. Non-linear boundaries require feature engineering (polynomial, RBF) or a different model family. Coefficients have a clean interpretation as log-odds ratios.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Log-odds:  logit(p) = wᵀx
+Sigmoid:   p = σ(wᵀx) = 1/(1+e^{-wᵀx})
+BCE loss:  L = −[y log p + (1−y) log(1−p)]
+Gradient:  ∂L/∂w = (1/n)Xᵀ(σ(Xw) − y)
+Odds ratio: exp(wᵢ) per unit increase in xᵢ
+Multiclass (softmax):
+  P(y=k|x) = exp(wₖᵀx) / Σⱼ exp(wⱼᵀx)
+Regularised: L + λ||w||²  (C = 1/λ in sklearn)</div>
+    </div>
+    <div class="block">
+      <h3>Algorithm Steps</h3>
+      <ol class="steps-ol">
+        <li><strong>Encode &amp; scale:</strong> one-hot categoricals, standardise numerics — critical for regularisation fairness and convergence.</li>
+        <li><strong>Choose solver:</strong> lbfgs (default, L2), saga (L1/ElasticNet/large data), liblinear (small data, L1).</li>
+        <li><strong>Set C (regularisation):</strong> cross-validate over log-scale grid [0.001, 0.01, 0.1, 1, 10, 100].</li>
+        <li><strong>Fit model:</strong> solver iterates until gradient norm &lt; tol; increase max_iter if convergence warnings appear.</li>
+        <li><strong>Evaluate probabilities:</strong> predict_proba(); check calibration with reliability diagram.</li>
+        <li><strong>Tune decision threshold:</strong> default 0.5 is rarely optimal; use precision-recall curve to select threshold on validation set.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Log-odds (logit)</dt><dd>Natural scale of the linear predictor. Logit(p) = log(p/(1-p)), the natural logarithm of the odds ratio.</dd>
+        <dt>Odds Ratio</dt><dd>exp(wᵢ) = multiplicative change in odds per unit change in xᵢ. OR > 1 means positive association.</dd>
+        <dt>Decision Boundary</dt><dd>Hyperplane wᵀx = 0 in feature space. Points on one side predict class 1, other side class 0.</dd>
+        <dt>Perfect Separation</dt><dd>When training data is linearly separable, MLE does not converge (weights → ∞). Use regularisation.</dd>
+        <dt>Multinomial vs OvR</dt><dd>Multinomial fits one model jointly; OvR (one-vs-rest) fits K binary classifiers. Multinomial preferred for balanced classes.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Use Cases</h3>
+      <ul class="uc-list">
+        <li><strong>Credit Scoring</strong>Predict P(default) from income, debt ratio, payment history. Coefficients interpretable for regulatory compliance (Basel III).</li>
+        <li><strong>Medical Risk Scoring</strong>P(readmission), P(sepsis) from vitals and labs. Fast inference, interpretable for clinicians.</li>
+        <li><strong>Spam Detection</strong>TF-IDF features → P(spam). Works well with sparse high-dimensional text via L1 regularisation (word feature selection).</li>
+        <li><strong>Click-Through Rate</strong>User features + ad features → P(click). Serves as baseline; linear models generalise well with enough data.</li>
+        <li><strong>A/B Test Covariate Adjustment</strong>Treatment indicator + pre-experiment features → conversion. Reduces variance vs unadjusted comparison.</li>
+      </ul>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Pipeline with calibration and threshold tuning</span>
+from sklearn.linear_model import LogisticRegressionCV
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import roc_auc_score, average_precision_score
+
+pipe = Pipeline([
+    ('sc', StandardScaler()),
+    ('lr', LogisticRegressionCV(Cs=10, cv=5, scoring='roc_auc',
+                                 solver='lbfgs', max_iter=1000))
+])
+pipe.fit(X_train, y_train)
+
+<span style="color:#4e5a6e"># Calibrate for better probability estimates</span>
+cal = CalibratedClassifierCV(pipe, method='isotonic', cv=5)
+cal.fit(X_train, y_train)
+
+probs = cal.predict_proba(X_test)[:, 1]
+print(f"ROC-AUC : {roc_auc_score(y_test, probs):.4f}")
+print(f"PR-AUC  : {average_precision_score(y_test, probs):.4f}")</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Default threshold 0.5</strong>On imbalanced data, threshold should be tuned. Lower for high recall (medical), higher for high precision (spam).</li>
+        <li><strong>Overconfident probabilities</strong>Logistic regression probabilities are well-calibrated only when the model is correctly specified. Use Platt scaling or isotonic regression post-hoc.</li>
+        <li><strong>Ignoring feature interactions</strong>Polynomial/interaction features must be added manually; the model has no non-linearity.</li>
+        <li><strong>Large C = no regularisation</strong>sklearn default C=1 is moderate regularisation. Use LogisticRegressionCV to select C on held-out data.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="#linear-reg">Linear Regression</a>
+    <a href="#svm">SVM</a>
+    <a href="stats.html#calibration">Calibration</a>
+    <a href="evaluation.html#precision-recall">Precision/Recall</a>
+  </div>
+</section>
+
+<!-- ═══ DECISION TREE ═══ -->
+<section class="algo-section" id="decision-tree">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Decision Tree</h2>
+  <p class="algo-tagline">Recursively partition the feature space using axis-aligned splits that maximise information gain.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>A decision tree partitions the input space into rectangular regions by choosing one feature and one threshold at each node to split the data. The greedy algorithm selects the split that maximally reduces an impurity measure (Gini for classification, MSE for regression). This is repeated recursively until a stopping criterion is met (max depth, min samples, or pure leaves).</p>
+      <p>Trees are non-parametric: they make no assumptions about the functional form of the data. Each leaf gives the majority class or mean of the target values in that region. A fully grown tree memorises training data exactly — regularisation via max_depth, min_samples_leaf, or min_impurity_decrease is essential.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Gini impurity:   G(t) = 1 − Σₖ pₖ²
+Shannon entropy: H(t) = −Σₖ pₖ log₂(pₖ)
+Info gain:  IG = H(parent) − Σᵢ (|Cᵢ|/|t|) H(Cᵢ)
+Split:      argmax_{j,θ} IG(t, xⱼ, θ)
+Regression: MSE(t) = (1/n)Σ(yᵢ − ȳₜ)²
+Leaf prediction (class):   majority class
+Leaf prediction (regress): mean(y in leaf)
+Cost-Complexity Pruning: T(α) = Σleafs R(t) + α|T|</div>
+    </div>
+    <div class="block">
+      <h3>Algorithm Steps</h3>
+      <ol class="steps-ol">
+        <li><strong>Start at root</strong> with all training samples.</li>
+        <li><strong>For every feature j and threshold θ:</strong> compute information gain or MSE reduction of the candidate split.</li>
+        <li><strong>Choose the best split:</strong> feature j* and threshold θ* with maximum gain.</li>
+        <li><strong>Partition:</strong> route samples with xⱼ ≤ θ* left, others right.</li>
+        <li><strong>Recurse</strong> on each child node until stopping criterion is met.</li>
+        <li><strong>Post-prune (optional):</strong> minimal cost-complexity pruning sweeps ccp_alpha to find the tree that generalises best on validation.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Gini vs Entropy</dt><dd>Both measure impurity; Gini is faster to compute (no log). Entropy penalises uneven splits slightly more. Results nearly identical in practice.</dd>
+        <dt>Max Depth</dt><dd>Primary hyperparameter. Depth 1 = decision stump; deeper = more complex. Start with depth 3-5 and tune.</dd>
+        <dt>min_samples_leaf</dt><dd>Minimum samples to constitute a leaf. Prevents overfitting in noisy regions. Try 5-20 for tabular data.</dd>
+        <dt>Feature Importance</dt><dd>Gini importance = total reduction in impurity attributed to each feature across all splits. Sum to 1.</dd>
+        <dt>Cost-Complexity Pruning</dt><dd>ccp_alpha adds regularisation penalty per leaf. Cross-validate to find optimal alpha.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Use Cases</h3>
+      <ul class="uc-list">
+        <li><strong>Fraud Rules</strong>Single tree as a decision rule engine. Fraud analysts can read and validate the rule logic directly.</li>
+        <li><strong>Medical Diagnosis Protocols</strong>Maps to clinical decision trees used in practice. CART trees have been used to derive sepsis early-warning rules.</li>
+        <li><strong>Feature Interaction Discovery</strong>A deep tree reveals which feature combinations matter before building ensemble models.</li>
+        <li><strong>Surrogate Model (Explainability)</strong>Fit a shallow decision tree to the predictions of a black-box model to explain its logic to non-technical stakeholders.</li>
+      </ul>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Decision tree with cost-complexity pruning</span>
+from sklearn.tree import DecisionTreeClassifier, export_text
+from sklearn.model_selection import cross_val_score
+import numpy as np
+
+<span style="color:#4e5a6e"># Find best ccp_alpha via cross-validation</span>
+dt = DecisionTreeClassifier(random_state=42)
+path = dt.cost_complexity_pruning_path(X_train, y_train)
+ccp_alphas = path.ccp_alphas[::5]  <span style="color:#4e5a6e"># subsample for speed</span>
+
+scores = [cross_val_score(DecisionTreeClassifier(ccp_alpha=a),
+          X_train, y_train, cv=5, scoring='roc_auc').mean()
+          for a in ccp_alphas]
+
+best_alpha = ccp_alphas[np.argmax(scores)]
+final_dt = DecisionTreeClassifier(ccp_alpha=best_alpha)
+final_dt.fit(X_train, y_train)
+print(export_text(final_dt, feature_names=feature_names))</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>High variance</strong>Tiny changes in data can produce very different trees. Single trees are unstable — prefer ensemble methods for prediction.</li>
+        <li><strong>Axis-aligned splits only</strong>Cannot model diagonal decision boundaries efficiently. A 45° boundary requires exponentially many splits.</li>
+        <li><strong>Biased toward high-cardinality features</strong>Features with many unique values appear to have more information gain. Use max_features or chi-squared for feature selection instead.</li>
+        <li><strong>Extrapolation</strong>Regression trees predict the leaf mean — they cannot extrapolate beyond training range.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="#random-forest">Random Forest</a>
+    <a href="#gradient-boosting">Gradient Boosting</a>
+    <a href="stats.html#feature-sel">Feature Selection</a>
+  </div>
+</section>
+
+<!-- ═══ RANDOM FOREST ═══ -->
+<section class="algo-section" id="random-forest">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Random Forest</h2>
+  <p class="algo-tagline">An ensemble of decorrelated decision trees trained on bootstrap samples — averaging kills variance while keeping bias low.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Bagging (Bootstrap AGGregatING) trains multiple models on random subsets of training data and averages their predictions, reducing variance without affecting bias. Random Forest adds a crucial twist: at each split it randomly selects a subset of √p features to consider, decorrelating the trees. If all trees used the same features, they'd all look similar and correlation would negate the variance reduction.</p>
+      <p>Out-of-bag (OOB) samples — training points not selected in each bootstrap — provide a free validation set. OOB error is a reliable generalisation estimate without needing a separate validation split, especially valuable with small datasets.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Bootstrap: sample n pts with replacement → Xₜ
+Feature subsample: m = √p (class), p/3 (regress)
+Ensemble prediction (class): majority vote
+  ŷ = mode{h₁(x), h₂(x), …, hT(x)}
+Ensemble prediction (regress): mean
+  ŷ = (1/T) Σₜ hₜ(x)
+Bias-variance: Var(mean) = ρσ² + (1−ρ)σ²/T
+  ρ = inter-tree correlation → decorrelate!
+OOB error: each tree tested on ~37% unused pts
+Feature importance: Σₜ Σₛ∈t ΔGini(s) / T</div>
+    </div>
+    <div class="block">
+      <h3>Algorithm Steps</h3>
+      <ol class="steps-ol">
+        <li><strong>For t = 1 to T (n_estimators):</strong></li>
+        <li><strong>Bootstrap sample:</strong> draw n points with replacement from training data.</li>
+        <li><strong>Grow decision tree</strong> on bootstrap sample; at each node sample m features and find best split among those m.</li>
+        <li><strong>Store tree hₜ</strong> (typically grown to max depth with no pruning).</li>
+        <li><strong>Predict:</strong> run query through all T trees; vote or average.</li>
+        <li><strong>Feature importance:</strong> average impurity decrease per feature across all trees and all splits.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>n_estimators</dt><dd>Number of trees. More is better up to a point (diminishing returns after ~200-500). Increases compute linearly.</dd>
+        <dt>max_features</dt><dd>Features sampled per split. √p for classification, p/3 for regression. Lower → more decorrelation but higher bias.</dd>
+        <dt>Out-of-Bag Error</dt><dd>Free validation using ~37% of samples not in each bootstrap. Reliable when dataset is small.</dd>
+        <dt>Permutation Importance</dt><dd>Shuffle feature j, measure drop in OOB score. More reliable than Gini importance for correlated features.</dd>
+        <dt>max_depth</dt><dd>Default is None (fully grown). Limiting depth reduces memory and inference time; slight accuracy trade-off.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Use Cases</h3>
+      <ul class="uc-list">
+        <li><strong>Tabular Data Baseline</strong>First model to try after logistic regression. Handles mixed types, missing values (with imputation), and non-linear interactions out of the box.</li>
+        <li><strong>Feature Selection</strong>Permutation importances identify which features actually matter; discard low-importance features before training complex models.</li>
+        <li><strong>Medical Diagnosis</strong>Handles heterogeneous clinical features (labs, vitals, demographics) without feature engineering. Robust to noisy measurements.</li>
+        <li><strong>Anomaly Detection</strong>Isolation Forest (variant) assigns anomaly scores by how easily a point is isolated by random cuts.</li>
+      </ul>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Tuned Random Forest with permutation importance</span>
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.inspection import permutation_importance
+from sklearn.model_selection import RandomizedSearchCV
+import numpy as np
+
+param_dist = {
+    'n_estimators': [100, 300, 500],
+    'max_features': ['sqrt', 0.3, 0.5],
+    'max_depth': [None, 10, 20, 30],
+    'min_samples_leaf': [1, 3, 5]
+}
+rf = RandomForestClassifier(n_jobs=-1, oob_score=True, random_state=42)
+search = RandomizedSearchCV(rf, param_dist, n_iter=20, cv=5,
+                             scoring='roc_auc', random_state=42)
+search.fit(X_train, y_train)
+
+best = search.best_estimator_
+print(f"OOB score: {best.oob_score_:.4f}")
+
+<span style="color:#4e5a6e"># Permutation importance (more reliable than Gini)</span>
+perm = permutation_importance(best, X_val, y_val, n_repeats=10)
+sorted_idx = perm.importances_mean.argsort()[::-1]
+for i in sorted_idx[:10]:
+    print(f"  {feature_names[i]:20s} {perm.importances_mean[i]:.4f}")</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Memory and inference latency</strong>T large trees consume memory and CPU at inference. Use n_estimators=100-200 for production; consider LightGBM for speed.</li>
+        <li><strong>Gini importance is biased</strong>High-cardinality features appear more important. Always validate with permutation importance or SHAP.</li>
+        <li><strong>Not great on sparse data</strong>Tree splits on sparse features (e.g., TF-IDF) are inefficient. Use linear models for sparse text.</li>
+        <li><strong>No extrapolation</strong>Predictions bounded by training range. Fails for time-series where future is outside training distribution.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="#decision-tree">Decision Tree</a>
+    <a href="#gradient-boosting">Gradient Boosting</a>
+    <a href="#lightgbm">LightGBM</a>
+  </div>
+</section>
+
+<!-- ═══ SVM ═══ -->
+<section class="algo-section" id="svm">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Support Vector Machine</h2>
+  <p class="algo-tagline">Find the maximum-margin hyperplane — only the closest points (support vectors) define the boundary.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>SVM finds the linear decision boundary that maximises the geometric margin between two classes. The margin is 2/||w|| — maximising it is equivalent to minimising ||w||². Only the training points closest to the boundary (support vectors) matter; all other points can be removed without changing the solution.</p>
+      <p>The kernel trick is the key insight for non-linear SVM: by replacing every inner product x·z with a kernel function K(x,z) = φ(x)·φ(z), we implicitly project data into a very high-dimensional space without computing the coordinates. This makes non-linear decision boundaries tractable. Soft-margin SVM (C parameter) allows some misclassification, trading margin for fewer violations.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Hard margin: min ½||w||²
+  s.t. yᵢ(wᵀxᵢ+b) ≥ 1  ∀i
+Soft margin: min ½||w||² + C Σ ξᵢ
+  s.t. yᵢ(wᵀxᵢ+b) ≥ 1−ξᵢ, ξᵢ ≥ 0
+Dual (kernel): max Σαᵢ − ½ΣΣαᵢαⱼyᵢyⱼK(xᵢ,xⱼ)
+  s.t. 0 ≤ αᵢ ≤ C, Σαᵢyᵢ = 0
+Kernels:
+  Linear:  K(x,z) = xᵀz
+  RBF:     K(x,z) = exp(−γ||x−z||²)
+  Poly:    K(x,z) = (γxᵀz + r)^d
+SVR: ε-insensitive tube loss</div>
+    </div>
+    <div class="block">
+      <h3>Algorithm Steps</h3>
+      <ol class="steps-ol">
+        <li><strong>Scale features:</strong> SVM is sensitive to feature magnitude; standardise to zero mean, unit variance.</li>
+        <li><strong>Choose kernel:</strong> linear for high-dimensional sparse data (text); RBF as default for dense data.</li>
+        <li><strong>Grid search C and γ:</strong> C ∈ [0.01, 10000] log-scale; γ ∈ ['scale', 0.001, 0.01, 0.1] for RBF.</li>
+        <li><strong>Solve dual QP:</strong> SMO (Sequential Minimal Optimisation) algorithm iteratively selects pairs of αᵢ to optimise.</li>
+        <li><strong>Predict:</strong> sign(Σᵢ αᵢyᵢK(xᵢ,x) + b). Only support vectors (αᵢ > 0) contribute.</li>
+        <li><strong>Probabilities:</strong> SVM doesn't output probabilities natively — Platt scaling fits a logistic model to margin values.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Support Vectors</dt><dd>Training points with αᵢ > 0 — on or inside the margin. They define the decision boundary completely.</dd>
+        <dt>Margin</dt><dd>Geometric distance between the two parallel supporting hyperplanes = 2/||w||. Maximising margin = minimising ||w||.</dd>
+        <dt>C Parameter</dt><dd>Regularisation strength. Large C = small margin, few violations (high variance); Small C = large margin, more violations (high bias).</dd>
+        <dt>γ (RBF kernel)</dt><dd>Controls effective radius of influence of a training sample. High γ → narrow Gaussians → complex boundary.</dd>
+        <dt>Kernel Trick</dt><dd>Compute high-dimensional dot products implicitly. K(x,z) = φ(x)·φ(z) without ever computing φ(x).</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Use Cases</h3>
+      <ul class="uc-list">
+        <li><strong>Text Classification (Linear SVM)</strong>TF-IDF sparse features → sentiment/topic. LinearSVC is extremely fast and often best for high-dim sparse inputs.</li>
+        <li><strong>Image Classification (RBF SVM)</strong>Pre-extraction HOG/pixel features → class. Historically dominant pre-deep learning; still competitive on small datasets.</li>
+        <li><strong>Bioinformatics</strong>Protein/gene expression classification. Small n, large p where kernel SVM excels.</li>
+        <li><strong>Anomaly Detection (One-class SVM)</strong>Train on normal data, classify outliers as points outside the learned boundary.</li>
+      </ul>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># SVM with RBF kernel, GridSearchCV</span>
+from sklearn.svm import SVC
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+from sklearn.model_selection import GridSearchCV
+
+pipe = Pipeline([('sc', StandardScaler()), ('svm', SVC(probability=True))])
+param_grid = {
+    'svm__C': [0.1, 1, 10, 100],
+    'svm__gamma': ['scale', 0.01, 0.001],
+    'svm__kernel': ['rbf', 'linear']
+}
+gs = GridSearchCV(pipe, param_grid, cv=5, scoring='roc_auc', n_jobs=-1)
+gs.fit(X_train, y_train)
+print(f"Best params : {gs.best_params_}")
+print(f"Val AUC     : {gs.best_score_:.4f}")
+
+<span style="color:#4e5a6e"># For text / sparse data → faster</span>
+from sklearn.svm import LinearSVC
+from sklearn.calibration import CalibratedClassifierCV
+lsvc = CalibratedClassifierCV(LinearSVC(C=1.0, max_iter=5000))
+lsvc.fit(X_train_tfidf, y_train)</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Slow on large datasets</strong>Kernel SVM is O(n²-n³). Use LinearSVC (O(n)) or approximate kernel methods (Nystroem) for n > 50k.</li>
+        <li><strong>Feature scaling is not optional</strong>Unscaled features dominate the kernel computation. Always standardise.</li>
+        <li><strong>No native probability output</strong>Platt scaling (probability=True) adds a logistic layer via 5-fold CV — increases training time and may hurt calibration.</li>
+        <li><strong>Multiclass by default OvR</strong>K-class SVM fits K binary classifiers. For balanced multiclass, use decision_function_shape='ovo' for K(K-1)/2 pairwise classifiers.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="#logistic-reg">Logistic Regression</a>
+    <a href="deep-learning.html#neural-net">Neural Networks</a>
+    <a href="stats.html#calibration">Calibration</a>
+  </div>
+</section>
+
+<!-- ═══ GRADIENT BOOSTING ═══ -->
+<section class="algo-section" id="gradient-boosting">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Gradient Boosting</h2>
+  <p class="algo-tagline">Add weak learners sequentially, each fitting the pseudo-residuals of all previous models — gradient descent in function space.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Boosting converts weak learners (shallow trees) into a strong learner by training them sequentially. Each new tree fits the negative gradient of the loss with respect to the current ensemble predictions — these are the "pseudo-residuals." Adding each tree (scaled by learning rate η) moves the predictions in the direction that most reduces loss. This is exactly gradient descent in function space.</p>
+      <p>XGBoost adds second-order Taylor expansion of the loss (using both gradient and Hessian), L1/L2 regularisation on tree weights, column subsampling (like Random Forest), and efficient approximate split-finding. LightGBM replaces exact split search with histogram binning and grows trees leaf-wise (best leaf first) rather than level-wise, giving 5-10× speedup.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Ensemble: F_m(x) = F_{m-1}(x) + η·h_m(x)
+Pseudo-residuals: rᵢ = −∂L(yᵢ,F)/∂F|_{F=F_{m-1}}
+  For MSE: rᵢ = yᵢ − F_{m-1}(xᵢ)
+  For logloss: rᵢ = yᵢ − σ(F_{m-1}(xᵢ))
+XGBoost objective (Taylor 2nd order):
+  Obj = Σᵢ [gᵢfₜ(xᵢ) + ½hᵢfₜ(xᵢ)²] + Ω(fₜ)
+  gᵢ = ∂L/∂ŷᵢ,  hᵢ = ∂²L/∂ŷᵢ²
+  Ω(f) = γT + ½λ||w||² (regularisation)
+Learning rate η: small → more trees needed → better</div>
+    </div>
+    <div class="block">
+      <h3>Algorithm Steps</h3>
+      <ol class="steps-ol">
+        <li><strong>Initialise:</strong> F₀ = constant prediction (mean of y for MSE; log-odds for log-loss).</li>
+        <li><strong>For m = 1 to M:</strong> compute pseudo-residuals rᵢ = −∂L/∂F at current predictions.</li>
+        <li><strong>Fit weak learner:</strong> grow shallow tree hₘ on (X, r).</li>
+        <li><strong>Line search (optional):</strong> find optimal step size γₘ = argmin L(y, F_{m-1} + γhₘ).</li>
+        <li><strong>Update:</strong> Fₘ(x) = F_{m-1}(x) + η·hₘ(x).</li>
+        <li><strong>Tune:</strong> n_estimators and learning_rate together (lower LR → more trees, usually better); use early stopping on validation set.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Pseudo-residuals</dt><dd>Negative gradient of loss w.r.t. current predictions. For MSE = raw residuals; for log-loss = yᵢ - p̂ᵢ (probability residuals).</dd>
+        <dt>Learning Rate (shrinkage)</dt><dd>η scales each tree's contribution. Small η + many trees → better generalisation. η=0.01-0.1 with early stopping is standard.</dd>
+        <dt>Subsampling</dt><dd>subsample (row) and colsample_bytree (column) add stochasticity, reducing overfitting and correlation between trees.</dd>
+        <dt>Early Stopping</dt><dd>Stop when validation metric stops improving for n_rounds consecutive iterations. Prevents overfitting without manual n_estimators tuning.</dd>
+        <dt>DART (Dropout for trees)</dt><dd>Randomly drop trees during training (like dropout for neural nets). Reduces overfitting on noisy datasets.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Use Cases</h3>
+      <ul class="uc-list">
+        <li><strong>Structured/Tabular Data</strong>Kaggle gold standard for most tabular competitions. Handles missing values, mixed types, non-linear interactions natively.</li>
+        <li><strong>Ranking (LambdaRank / LambdaMART)</strong>Learning to rank for search and recommendation. XGBoost supports rank:pairwise and rank:ndcg objectives.</li>
+        <li><strong>Financial Risk Models</strong>Credit scoring, insurance pricing. Fast inference, handles non-linear risk factors, feature importances for regulatory explainability.</li>
+        <li><strong>Click Prediction</strong>Ad click-through rate models at scale. LightGBM's speed makes it viable for daily retraining on billions of rows.</li>
+      </ul>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># XGBoost with early stopping</span>
+import xgboost as xgb
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import roc_auc_score
+
+X_tr, X_val, y_tr, y_val = train_test_split(X_train, y_train, test_size=0.2)
+
+model = xgb.XGBClassifier(
+    n_estimators=2000,
+    learning_rate=0.05,
+    max_depth=6,
+    subsample=0.8,
+    colsample_bytree=0.8,
+    reg_alpha=0.1,       <span style="color:#4e5a6e"># L1</span>
+    reg_lambda=1.0,      <span style="color:#4e5a6e"># L2</span>
+    use_label_encoder=False,
+    eval_metric='auc',
+    early_stopping_rounds=50,
+    random_state=42
+)
+model.fit(X_tr, y_tr, eval_set=[(X_val, y_val)], verbose=100)
+print(f"Best iteration: {model.best_iteration}")
+print(f"Val AUC: {roc_auc_score(y_val, model.predict_proba(X_val)[:,1]):.4f}")</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>learning_rate × n_estimators tradeoff</strong>Lower LR is almost always better — compensate with more trees and early stopping. Never tune n_estimators without early stopping.</li>
+        <li><strong>Overfitting without regularisation</strong>XGBoost without reg_alpha/lambda will memorise training data. Always add L1/L2 and subsampling.</li>
+        <li><strong>Not robust to outliers</strong>For regression, MSE loss gives squared weight to outliers. Use huber or quantile objectives for robust fitting.</li>
+        <li><strong>Slow training at scale</strong>LightGBM is 5-10× faster than XGBoost on large data due to histogram binning. Use LightGBM for n > 100k.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="#random-forest">Random Forest</a>
+    <a href="#lightgbm">LightGBM / CatBoost</a>
+    <a href="optimization.html#early-stopping">Early Stopping</a>
+  </div>
+</section>
+
+<!-- ═══ KNN ═══ -->
+<section class="algo-section" id="knn">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">K-Nearest Neighbors</h2>
+  <p class="algo-tagline">No training — memorise all data, then predict by averaging your K closest stored examples at inference time.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>KNN is a lazy learning algorithm: it performs all computation at inference time rather than building an explicit model during training. Given a query point, it finds the K closest training points by some distance metric and aggregates their labels (majority vote for classification, mean for regression). The decision boundary is implicitly non-parametric and locally adaptive.</p>
+      <p>K controls the bias-variance tradeoff directly: K=1 gives zero training error but very high variance (single noisy neighbour dominates); large K gives smoother, more biased predictions. The optimal K is usually found via cross-validation. Distance weighting (1/distance) mitigates the influence of far neighbours.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">ŷ = argmax_c |{i ∈ N_K(x) : yᵢ = c}|     (class)
+ŷ = (1/K) Σᵢ∈N_K(x) yᵢ                   (regress)
+Distance metrics:
+  Euclidean: d = √Σ(xⱼ−zⱼ)²
+  Manhattan: d = Σ|xⱼ−zⱼ|
+  Cosine:    d = 1 − (x·z)/(||x||·||z||)
+Weighted KNN:
+  ŷ = Σᵢ wᵢyᵢ / Σᵢ wᵢ,  wᵢ = 1/d(x,xᵢ)
+KD-tree query complexity: O(K log n) average</div>
+    </div>
+    <div class="block">
+      <h3>Algorithm Steps</h3>
+      <ol class="steps-ol">
+        <li><strong>Preprocess:</strong> standardise all features — Euclidean distance is meaningless on unscaled inputs.</li>
+        <li><strong>Choose K:</strong> cross-validate on K ∈ {1,3,5,7,…,51}; plot error vs K to find the elbow.</li>
+        <li><strong>Choose distance:</strong> Euclidean for continuous; Manhattan for L1-robust; Cosine for text/high-dim embeddings.</li>
+        <li><strong>Build index:</strong> KD-tree (low-dim, d&lt;20), Ball tree (high-dim), or FAISS/HNSW (approximate, millions of points).</li>
+        <li><strong>Query:</strong> find K nearest neighbours in indexed space; aggregate their labels.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Curse of Dimensionality</dt><dd>In high dimensions, all points become equally distant. KNN degrades rapidly above ~20 dimensions; use PCA or embeddings first.</dd>
+        <dt>KD-tree vs Ball tree</dt><dd>KD-tree: O(log n) query for d&lt;20. Ball tree: better for d>20 curved manifolds. FAISS: approximate, billion-scale.</dd>
+        <dt>Weighted KNN</dt><dd>Weight each neighbour by 1/distance. Reduces the influence of distant neighbours; almost always better than uniform voting.</dd>
+        <dt>Radius Neighbors</dt><dd>Alternative to fixed K: all points within radius r. Naturally handles varying density regions.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># KNN with scaling and K cross-validation</span>
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+from sklearn.model_selection import cross_val_score
+import numpy as np
+
+k_range = range(1, 31, 2)
+scores = [cross_val_score(
+    Pipeline([('sc', StandardScaler()), ('knn', KNeighborsClassifier(n_neighbors=k, weights='distance'))]),
+    X_train, y_train, cv=5, scoring='roc_auc').mean()
+    for k in k_range]
+
+best_k = k_range[np.argmax(scores)]
+print(f"Best K={best_k}, AUC={max(scores):.4f}")
+
+<span style="color:#4e5a6e"># For large data, use approximate NN (FAISS)</span>
+<span style="color:#4e5a6e"># import faiss; index = faiss.IndexFlatL2(d); index.add(X_train)</span></div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>O(n) inference time</strong>Each query scans all training points (or O(log n) with KD-tree). For real-time use, cache the index and use FAISS for ANN.</li>
+        <li><strong>Feature scaling mandatory</strong>A feature in [0,1000] dominates a feature in [0,1]. StandardScaler is non-negotiable.</li>
+        <li><strong>Class imbalance biases vote</strong>If 90% of points are class 0, KNN will almost always predict 0. Use class-weighted distances or SMOTE first.</li>
+        <li><strong>High memory at inference</strong>Must store all training data in memory. Avoid for very large datasets.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="unsupervised.html#kmeans">K-Means</a>
+    <a href="deep-learning.html#embeddings">Embeddings</a>
+    <a href="evaluation.html#class-imbalance">Class Imbalance</a>
+  </div>
+</section>
+
+<!-- ═══ NAIVE BAYES ═══ -->
+<section class="algo-section" id="naive-bayes">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Naive Bayes</h2>
+  <p class="algo-tagline">Apply Bayes' theorem with a conditional independence assumption that's wrong in theory but often right enough in practice.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Bayes' theorem gives the posterior probability of a class given the features: P(y|x) ∝ P(y) × P(x|y). Computing the joint likelihood P(x|y) over all features is intractable for high-dimensional data. The "naive" assumption that features are conditionally independent given the class factorises this into a product: P(x|y) = ΠᵢP(xᵢ|y).</p>
+      <p>Despite the independence assumption being almost always violated, Naive Bayes often works well because it only needs to get the argmax right — the probabilities need not be accurate (and they usually aren't — NB is poorly calibrated). Gaussian NB models continuous features as Gaussian distributions per class. Multinomial NB uses count distributions, ideal for word counts. Bernoulli NB handles binary features.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Bayes: P(y|x) = P(x|y)P(y) / P(x)
+Naive: P(x|y) = Π_i P(x_i|y)   (independence)
+Predict: ŷ = argmax_y P(y) Π_i P(x_i|y)
+Log form: argmax_y [log P(y) + Σ_i log P(x_i|y)]
+Gaussian NB: P(x_i|y) = N(x_i; μ_iy, σ²_iy)
+Multinomial NB: P(x_i|y) = θ_iy^{x_i}
+Laplace smoothing: θ_iy = (N_iy + α)/(N_y + αd)
+  α=1: add-one (Laplace); α→0: no smoothing</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Multinomial NB for text classification</span>
+from sklearn.naive_bayes import MultinomialNB, GaussianNB
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import classification_report
+
+<span style="color:#4e5a6e"># Text pipeline</span>
+text_pipe = Pipeline([
+    ('tfidf', TfidfVectorizer(max_features=50000, ngram_range=(1,2))),
+    ('nb', MultinomialNB(alpha=1.0))   <span style="color:#4e5a6e"># alpha = Laplace smoothing</span>
+])
+text_pipe.fit(X_train_text, y_train)
+print(classification_report(y_test, text_pipe.predict(X_test_text)))</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Poor probability calibration</strong>NB probabilities are often extreme (near 0 or 1). Always calibrate before using as probability estimates.</li>
+        <li><strong>Correlated features hurt more</strong>When features are correlated, the naivety assumption is more severely violated. Use Logistic Regression instead.</li>
+        <li><strong>Zero frequency problem</strong>If a feature value never appears with a class in training, P(xᵢ|y)=0 and zeroes out the entire product. Always use Laplace smoothing (α>0).</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="#logistic-reg">Logistic Regression</a>
+    <a href="stats.html#bayesian-inf">Bayesian Inference</a>
+    <a href="stats.html#calibration">Calibration</a>
+  </div>
+</section>
+
+<!-- ═══ GAUSSIAN PROCESS ═══ -->
+<section class="algo-section" id="gaussian-process">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">Gaussian Process Regression</h2>
+  <p class="algo-tagline">A prior over functions — conditioning on data gives posterior mean and variance at every test point.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>A Gaussian Process (GP) defines a prior distribution over functions f: X → ℝ. Any finite collection of function values is jointly Gaussian, fully specified by a mean function m(x) and a covariance (kernel) function k(x,x'). The kernel encodes our prior beliefs about smoothness, periodicity, and length-scale.</p>
+      <p>Conditioning on training observations y = f(X) + ε (with Gaussian noise) yields the posterior GP — a distribution over functions consistent with the data. The posterior mean is the prediction; the posterior variance quantifies uncertainty. GP inference is exact but O(n³) in training points, motivating sparse approximations using inducing points for n > 10k.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Prior:  f ~ GP(m(x), k(x,x'))
+Likelihood: y = f(x) + ε, ε ~ N(0,σ²)
+Posterior (conditioning on D = (X,y)):
+  f* | X,y,x* ~ N(μ*, σ²*)
+  μ* = m(x*) + k*ᵀ(K+σ²I)⁻¹(y−m(X))
+  σ²* = k** − k*ᵀ(K+σ²I)⁻¹k*
+Kernels:
+  RBF/SE:  k(x,z) = σ²exp(−||x−z||²/2ℓ²)
+  Matérn:  smoother decay, ν controls differentiability
+  Periodic: k(x,z) = exp(−2sin²(π|x−z|/p)/ℓ²)
+Log marginal likelihood (for hyperparameter opt):
+  log p(y|X,θ) = −½yᵀ(K+σ²I)⁻¹y − ½log|K+σ²I| − n/2 log 2π</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Kernel / Covariance Function</dt><dd>Encodes prior beliefs: RBF = infinitely smooth; Matérn = finite differentiability; Periodic = repeating patterns; Sum/Product = combined structure.</dd>
+        <dt>Hyperparameter Optimisation</dt><dd>Maximise log marginal likelihood over θ (length-scales, noise variance, output scale) using L-BFGS or Adam. Vulnerable to local optima — multi-start recommended.</dd>
+        <dt>Posterior Uncertainty</dt><dd>σ²* grows away from training data. This is the key advantage over point-estimate models — uncertainty estimates are calibrated under the prior.</dd>
+        <dt>Sparse GP (SVGP)</dt><dd>Inducing points M ≪ n approximate the full GP. Reduces complexity from O(n³) to O(nM²). GPyTorch implements variational sparse GPs efficiently.</dd>
+        <dt>GP Classification</dt><dd>Requires Laplace approximation or EP because likelihood is non-Gaussian (Bernoulli). Posterior is no longer closed-form.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># GP regression with RBF + noise kernel</span>
+from sklearn.gaussian_process import GaussianProcessRegressor
+from sklearn.gaussian_process.kernels import RBF, WhiteKernel, Matern
+import numpy as np
+
+kernel = 1.0 * Matern(length_scale=1.0, nu=2.5) + WhiteKernel(noise_level=0.1)
+gpr = GaussianProcessRegressor(kernel=kernel, n_restarts_optimizer=5,
+                                 normalize_y=True)
+gpr.fit(X_train, y_train)
+
+y_pred, y_std = gpr.predict(X_test, return_std=True)
+print(f"Optimised kernel: {gpr.kernel_}")
+print(f"Log marginal likelihood: {gpr.log_marginal_likelihood_value_:.3f}")
+
+<span style="color:#4e5a6e"># 95% confidence interval</span>
+y_lo, y_hi = y_pred - 1.96*y_std, y_pred + 1.96*y_std</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>O(n³) — unscalable beyond ~10k points</strong>Use sparse approximations (GPyTorch SVGP, GPflow SVGP). With inducing points M=500 often sufficient.</li>
+        <li><strong>Kernel choice dominates performance</strong>Wrong kernel → poor uncertainty estimates even if fit looks good. Always compare multiple kernels via log marginal likelihood.</li>
+        <li><strong>Hyperparameter over-fitting</strong>With few data points, LML maximisation can overfit hyperparameters. Use priors on hyperparameters (Bayesian optimisation) or fix noise variance.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="#bayesian-lr">Bayesian Linear Regression</a>
+    <a href="stats.html#bayesian-inf">Bayesian Inference</a>
+    <a href="stats.html#mcmc">MCMC</a>
+  </div>
+</section>
+
+<!-- ═══ LIGHTGBM ═══ -->
+<section class="algo-section" id="lightgbm">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">LightGBM / CatBoost</h2>
+  <p class="algo-tagline">Gradient boosting with histogram binning (LightGBM) and native categorical encoding (CatBoost) — production speed at research accuracy.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p><strong>LightGBM</strong> accelerates gradient boosting via two key innovations. First, it bins continuous features into 256 histograms upfront — finding the best split now scans 256 bins instead of all unique values, reducing split-finding from O(n·d) to O(bins·d). Second, it grows trees leaf-wise (best leaf first) rather than level-wise, giving deeper, more accurate trees with fewer leaves.</p>
+      <p><strong>CatBoost</strong> eliminates the need for one-hot encoding by computing ordered target statistics for categorical features — the mean target value for each category, computed on a random permutation of the training data to prevent target leakage. Symmetric trees (oblivious decision trees) are its inference speed advantage.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Same boosting framework as XGBoost:
+  F_m = F_{m-1} + η·h_m  (h_m = weak learner)
+LightGBM histogram binning:
+  continuous xⱼ → bin b(xⱼ) ∈ {0,…,255}
+  HistGrad[b] = Σ{xⱼ in bin b} gᵢ
+  HistHess[b] = Σ{xⱼ in bin b} hᵢ
+  gain(split) = ½[(G_L²/H_L) + (G_R²/H_R) − (G²/H)] − γ
+CatBoost target statistic (TS):
+  TS(cₖ, σ) = (Σ_{j<σ(i)} yⱼ·𝟙[xⱼ=cₖ] + αP)
+              / (Σ_{j<σ(i)} 𝟙[xⱼ=cₖ] + α)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># LightGBM with early stopping</span>
+import lightgbm as lgb
+from sklearn.model_selection import train_test_split
+
+X_tr, X_val, y_tr, y_val = train_test_split(X_train, y_train, test_size=0.15)
+dtrain = lgb.Dataset(X_tr, label=y_tr)
+dval   = lgb.Dataset(X_val, label=y_val, reference=dtrain)
+
+params = {
+    'objective': 'binary', 'metric': 'auc',
+    'learning_rate': 0.05, 'num_leaves': 63,
+    'min_child_samples': 20, 'feature_fraction': 0.8,
+    'bagging_fraction': 0.8, 'bagging_freq': 5,
+    'reg_alpha': 0.1, 'reg_lambda': 1.0, 'verbose': -1
+}
+model = lgb.train(params, dtrain, num_boost_round=2000,
+                  valid_sets=[dval],
+                  callbacks=[lgb.early_stopping(50), lgb.log_evaluation(200)])
+
+<span style="color:#4e5a6e"># CatBoost with native categoricals</span>
+<span style="color:#4e5a6e"># from catboost import CatBoostClassifier</span>
+<span style="color:#4e5a6e"># model = CatBoostClassifier(cat_features=['city','device'], iterations=1000)</span></div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>num_leaves controls complexity</strong>LightGBM leaf-wise growth: num_leaves=63 means up to 63 leaves. Default 31. Keep num_leaves &lt; 2^{max_depth} or it overfits.</li>
+        <li><strong>min_child_samples is critical</strong>Minimum samples per leaf. Increase to 50-100 for noisy data; prevents overfitting on small leaf populations.</li>
+        <li><strong>CatBoost slow to train</strong>Ordered TS requires multiple permutations. 3-5× slower than LightGBM. Worth it when categoricals dominate.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="#gradient-boosting">Gradient Boosting</a>
+    <a href="#random-forest">Random Forest</a>
+    <a href="optimization.html#early-stopping">Early Stopping</a>
+  </div>
+</section>
+
+<!-- ═══ QUANTILE REGRESSION ═══ -->
+<section class="algo-section" id="quantile-reg">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Quantile Regression</h2>
+  <p class="algo-tagline">Estimate any percentile of the conditional output distribution — not just the mean — enabling calibrated prediction intervals.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Standard regression minimises MSE, which estimates the conditional mean E[Y|X]. Quantile regression minimises the pinball (check) loss to estimate any conditional quantile Q_τ(Y|X). Training separate models for τ=0.05, 0.5, and 0.95 gives a prediction with a 90% interval, making uncertainty explicit and actionable.</p>
+      <p>The 50th percentile model is equivalent to Least Absolute Deviations (LAD) regression — more robust to outliers than OLS. The method is distribution-free: no assumption on the shape of residuals. Gradient Boosting, Neural Networks, and linear models can all be adapted to minimise pinball loss.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Pinball loss: L_τ(y, ŷ) = 
+  τ(y−ŷ)  if y ≥ ŷ
+  (τ−1)(y−ŷ) if y < ŷ
+  = (y−ŷ)[τ − 𝟙(y<ŷ)]
+τ=0.5: L_0.5 = ½|y−ŷ| (MAE, median)
+τ=0.9: penalises underprediction 9× more than overprediction
+Interval: [Q_0.025, Q_0.975] = 95% prediction interval
+Conformalized QR: adjusts interval for coverage guarantee</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Gradient Boosting Quantile Regression</span>
+from sklearn.ensemble import GradientBoostingRegressor
+import numpy as np
+
+quantiles = [0.05, 0.50, 0.95]
+models = {}
+for q in quantiles:
+    models[q] = GradientBoostingRegressor(
+        loss='quantile', alpha=q,
+        n_estimators=300, learning_rate=0.05, max_depth=4
+    )
+    models[q].fit(X_train, y_train)
+
+lo = models[0.05].predict(X_test)
+mid = models[0.50].predict(X_test)
+hi = models[0.95].predict(X_test)
+
+coverage = np.mean((y_test >= lo) & (y_test <= hi))
+print(f"90% interval coverage: {coverage:.3f}")  <span style="color:#4e5a6e"># should be ~0.90</span></div>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="#linear-reg">Linear Regression</a>
+    <a href="#isotonic-reg">Isotonic Regression</a>
+    <a href="stats.html#calibration">Calibration</a>
+  </div>
+</section>
+
+<!-- ═══ MULTI-LABEL ═══ -->
+<section class="algo-section" id="multilabel">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Multi-label Classification</h2>
+  <p class="algo-tagline">Each example can simultaneously belong to multiple non-exclusive classes — one sigmoid per label, trained with mean BCE.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>In multi-label classification the output is a binary vector y ∈ {0,1}^K where multiple entries can be 1. Unlike multiclass (exactly one label) or multi-output (different targets), multi-label means each label is an independent binary classification problem sharing a common feature representation.</p>
+      <p>Binary Relevance (the default) trains K independent classifiers. Label Powerset treats each unique label combination as a class. Classifier Chains account for label correlation by conditioning each classifier on the predictions of previous labels. Deep learning naturally handles multi-label via sigmoid outputs and mean BCE loss.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Target: y ∈ {0,1}^K (K binary labels)
+Output: p = σ(Wh) ∈ (0,1)^K (one sigmoid per label)
+Loss: L = (1/K) Σₖ BCE(yₖ, pₖ)
+  = −(1/K) Σₖ [yₖ log pₖ + (1−yₖ)log(1−pₖ)]
+Threshold: ŷₖ = 𝟙[pₖ ≥ τₖ]  (tune per label)
+Metrics:
+  Micro-F1: aggregate TP/FP/FN across all labels
+  Macro-F1: mean F1 over labels (sensitive to rare labels)
+  Exact Match Ratio: fraction with all labels correct</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Multi-label with sklearn OneVsRestClassifier</span>
+from sklearn.multiclass import OneVsRestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import f1_score
+import numpy as np
+
+clf = OneVsRestClassifier(LogisticRegression(C=1.0, max_iter=1000))
+clf.fit(X_train, Y_train)  <span style="color:#4e5a6e"># Y_train shape: (n, K)</span>
+probs = clf.predict_proba(X_test)
+
+<span style="color:#4e5a6e"># Tune thresholds per label on validation</span>
+thresholds = np.linspace(0.1, 0.9, 9)
+best_t = [thresholds[np.argmax([f1_score(Y_val[:,k], probs[:,k]>=t) for t in thresholds])]
+          for k in range(Y_train.shape[1])]
+Y_pred = (probs >= np.array(best_t)).astype(int)
+print(f"Micro-F1: {f1_score(Y_test, Y_pred, average='micro'):.4f}")</div>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="#logistic-reg">Logistic Regression</a>
+    <a href="evaluation.html#precision-recall">Precision/Recall</a>
+    <a href="evaluation.html#class-imbalance">Class Imbalance</a>
+  </div>
+</section>
+
+<!-- ═══ SURVIVAL ANALYSIS ═══ -->
+<section class="algo-section" id="survival-analysis">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">Survival Analysis</h2>
+  <p class="algo-tagline">Model time-to-event data correctly, including censored observations where the event hasn't occurred yet.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Standard regression ignores a crucial aspect of time-to-event data: censoring. A censored observation is one where the event (death, churn, failure) has not occurred by the end of observation — we know T > t_obs but not the actual T. Discarding censored data creates bias; survival analysis incorporates this partial information via the partial likelihood.</p>
+      <p>The Cox Proportional Hazards model expresses the hazard (instantaneous failure rate) as h(t|x) = h₀(t)·exp(βᵀx). The baseline hazard h₀(t) is left unspecified (semiparametric). The partial likelihood only uses the ordering of event times, making it robust. Kaplan-Meier is the non-parametric estimator of the survival function used for descriptive analysis and plotting.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Survival function: S(t) = P(T > t)
+Hazard function:  h(t) = −d/dt log S(t)
+  = lim_{Δt→0} P(t≤T&lt;t+Δt | T≥t)/Δt
+Cumulative hazard: H(t) = ∫₀ᵗ h(u)du
+Relation: S(t) = exp(−H(t))
+Cox PH model: h(t|x) = h₀(t) · exp(βᵀx)
+Partial likelihood: L(β) = Π_{i: δᵢ=1} exp(βᵀxᵢ) / Σ_{j∈R(tᵢ)} exp(βᵀxⱼ)
+  δᵢ=1: event occurred; R(t): risk set at time t
+HR = exp(βⱼ): hazard ratio per unit increase in xⱼ</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Cox PH model with lifelines</span>
+from lifelines import CoxPHFitter, KaplanMeierFitter
+import pandas as pd
+
+<span style="color:#4e5a6e"># df needs 'duration', 'event' (1=occurred, 0=censored) + covariates</span>
+cph = CoxPHFitter(penalizer=0.1)
+cph.fit(df_train, duration_col='duration', event_col='event')
+cph.print_summary()                      <span style="color:#4e5a6e"># HRs, CIs, p-values</span>
+
+S = cph.predict_survival_function(df_test)   <span style="color:#4e5a6e"># S(t) per patient</span>
+median_survival = cph.predict_median(df_test)
+
+<span style="color:#4e5a6e"># Kaplan-Meier for descriptive plot</span>
+kmf = KaplanMeierFitter()
+kmf.fit(df['duration'], event_observed=df['event'])
+kmf.plot_survival_function()</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Proportional hazards assumption</strong>Cox PH requires that covariate effects are constant over time. Test with Schoenfeld residuals. Violates if effect diminishes over time (use time-varying covariates or stratified Cox).</li>
+        <li><strong>Informative censoring</strong>Censoring must be independent of the event mechanism. If patients who are doing worse are more likely to drop out (non-ignorable), estimates are biased.</li>
+        <li><strong>Ignoring competing risks</strong>If multiple events compete (death vs churn), standard survival models overestimate cumulative incidence. Use Fine-Gray subdistribution hazard model.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="stats.html#hypothesis-test">Hypothesis Testing</a>
+    <a href="evaluation.html#calibration">Calibration</a>
+  </div>
+</section>
+
+<!-- ═══ BAYESIAN LR ═══ -->
+<section class="algo-section" id="bayesian-lr">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">Bayesian Linear Regression</h2>
+  <p class="algo-tagline">Place a prior over weights; the posterior gives a distribution of regression lines — uncertainty grows where data is sparse.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Instead of finding point-estimate weights, Bayesian LR computes the full posterior distribution p(w|X,y). With a Gaussian prior p(w) = N(0, α⁻¹I) and Gaussian likelihood, the posterior is also Gaussian — this is the conjugate case, giving a closed-form solution. The predictive distribution for a new point x* marginalises over all plausible weight vectors, producing a predictive mean and variance that reflects both noise and parameter uncertainty.</p>
+      <p>This is equivalent to Ridge regression at the posterior mean, but adds the key benefit of calibrated uncertainty: the predictive variance is large in regions with few training points, making it invaluable for active learning and Bayesian optimisation.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Prior:      p(w) = N(0, α⁻¹I)
+Likelihood: p(y|X,w) = N(Xw, β⁻¹I)
+Posterior:  p(w|X,y) = N(μ_N, S_N)
+  S_N⁻¹ = αI + βXᵀX
+  μ_N   = βS_N Xᵀy
+Predictive distribution p(y*|x*,X,y):
+  = N(μ_N·x*, σ²(x*))
+  σ²(x*) = β⁻¹ + x*ᵀS_N x*  (noise + param uncertainty)
+Evidence (model selection):
+  log p(y|α,β) = (N/2)log β − ½β||y−Xμ_N||²
+               − (1/2)log|S_N⁻¹| + (N/2)log α − const</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Bayesian Ridge — sklearn approximation</span>
+from sklearn.linear_model import BayesianRidge
+import numpy as np
+
+brl = BayesianRidge(compute_score=True, n_iter=300)
+brl.fit(X_train, y_train)
+
+y_pred, y_std = brl.predict(X_test, return_std=True)
+print(f"Alpha (precision prior): {brl.alpha_:.4f}")
+print(f"Lambda (noise precision): {brl.lambda_:.4f}")
+print(f"Log marginal likelihood history: {brl.scores_[-1]:.4f}")
+
+<span style="color:#4e5a6e"># 95% credible interval</span>
+y_lo = y_pred - 1.96 * y_std
+y_hi = y_pred + 1.96 * y_std
+coverage = np.mean((y_test >= y_lo) & (y_test <= y_hi))
+print(f"95% CI coverage: {coverage:.3f}")</div>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="#linear-reg">Linear Regression</a>
+    <a href="#gaussian-process">Gaussian Process</a>
+    <a href="stats.html#bayesian-inf">Bayesian Inference</a>
+  </div>
+</section>
+
+<!-- ═══ ISOTONIC REGRESSION ═══ -->
+<section class="algo-section" id="isotonic-reg">
+  <div class="badge-row"><span class="cat-badge">Supervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Isotonic Regression</h2>
+  <p class="algo-tagline">Fit a monotone step function that minimises squared error — the primary tool for post-hoc probability calibration.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Isotonic regression finds the best-fitting non-decreasing (isotonic) step function under the squared-error loss. The Pool Adjacent Violators algorithm solves this exactly in O(n): scan left to right; whenever a decrease is found, merge adjacent segments into their weighted mean until monotonicity is restored.</p>
+      <p>Its primary use in ML is probability calibration: take a classifier's raw output scores and fit an isotonic regression against the true binary labels on a held-out calibration set. The result maps scores to empirically calibrated probabilities without restricting the mapping to a sigmoid (as Platt scaling does), making it more flexible for poorly calibrated models like tree ensembles and SVMs.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Minimise: Σᵢ (yᵢ − fᵢ)²
+Subject to: f₁ ≤ f₂ ≤ … ≤ fₙ  (isotonic constraint)
+Pool Adjacent Violators (PAV):
+  1. Initialise fᵢ = yᵢ
+  2. While ∃ i: fᵢ > f_{i+1}:
+     Merge segments i and i+1 → weighted mean
+  3. Assign merged mean to all points in segment
+Calibration setup:
+  Scores s from model → map via IR → probability p̂
+  Fit: IR(s_cal, y_cal) on held-out calibration set
+  Apply: p̂ = IR(s_test)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Post-hoc calibration using isotonic regression</span>
+from sklearn.isotonic import IsotonicRegression
+from sklearn.calibration import calibration_curve
+from sklearn.metrics import brier_score_loss
+
+<span style="color:#4e5a6e"># Get raw model scores on calibration set</span>
+raw_scores = model.predict_proba(X_cal)[:, 1]
+
+ir = IsotonicRegression(out_of_bounds='clip')
+ir.fit(raw_scores, y_cal)
+
+<span style="color:#4e5a6e"># Apply to test set</span>
+raw_test = model.predict_proba(X_test)[:, 1]
+calibrated_test = ir.predict(raw_test)
+
+print(f"Brier before: {brier_score_loss(y_test, raw_test):.4f}")
+print(f"Brier after:  {brier_score_loss(y_test, calibrated_test):.4f}")
+
+<span style="color:#4e5a6e"># Reliability diagram</span>
+frac_pos, mean_pred = calibration_curve(y_test, calibrated_test, n_bins=10)
+<span style="color:#4e5a6e"># plot frac_pos vs mean_pred — should be close to diagonal</span></div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Overfits on small calibration sets</strong>With few calibration points, isotonic regression memorises the training scores. Use 3-way split (train / calibrate / test) or cross-val calibration.</li>
+        <li><strong>Staircase artifacts</strong>The output is a piecewise constant step function. Predictions can have discrete jumps. Smooth with PAVA + interpolation if continuous probabilities matter.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also">
+    <span class="see-also-lbl">See also:</span>
+    <a href="stats.html#calibration">Calibration</a>
+    <a href="#quantile-reg">Quantile Regression</a>
+    <a href="evaluation.html#roc-auc">ROC-AUC</a>
+  </div>
+</section>
+
+</main>
+<script>
+function applyTheme(t){const l=t==='light';document.documentElement.classList.toggle('light',l);const el=document.getElementById('themeLabel');if(el)el.textContent=l?'Light mode':'Dark mode';}
+function toggleTheme(){const l=document.documentElement.classList.contains('light');const n=l?'dark':'light';localStorage.setItem('mldi-theme',n);applyTheme(n);}
+applyTheme(localStorage.getItem('mldi-theme')||'dark');
+const sections=document.querySelectorAll('.algo-section');
+const links=document.querySelectorAll('.toc-link');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));const a=document.querySelector(`.toc-link[href="#${e.target.id}"]`);if(a)a.classList.add('active');}});},{threshold:0.15,rootMargin:'-60px 0px -55% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

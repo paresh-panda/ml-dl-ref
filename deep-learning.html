@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deep Learning — Deep Dive Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0f14;--bg2:#12161d;--bg3:#1a1f28;--bg4:#222836;--border:#2a3141;--text:#e2e8f0;--text2:#8892a4;--text3:#4e5a6e;--page-color:#f07560}
+html.light{--bg:#f4f6f9;--bg2:#ffffff;--bg3:#edf0f5;--bg4:#e2e7ef;--border:#d0d8e8;--text:#1a2030;--text2:#4a5568;--text3:#9aa5b4}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh}
+.sidebar{width:252px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);padding:22px 14px 24px;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.back-link{display:inline-flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);text-decoration:none;padding:6px 8px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);margin-bottom:16px;transition:color .15s}.back-link:hover{color:var(--text2)}
+.sb-title{font-family:'DM Serif Display',serif;font-size:18px;line-height:1.15;color:var(--text);margin-bottom:3px}
+.sb-count{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.toc-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;padding-left:4px}
+.toc-link{display:block;font-size:11.5px;color:var(--text2);text-decoration:none;padding:4px 8px;border-radius:5px;margin-bottom:1px;transition:background .12s,color .12s;border-left:2px solid transparent}.toc-link:hover,.toc-link.active{background:var(--bg3);color:var(--text);border-left-color:var(--page-color)}
+.sb-divider{height:1px;background:var(--border);margin:12px 0}
+.theme-row{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:auto;padding-top:12px}
+.t-track{position:relative;width:40px;height:22px;background:var(--bg4);border:1px solid var(--border);border-radius:100px;flex-shrink:0}.t-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--text3);transition:transform .2s,background .2s}
+html.light .t-track{background:#fde8e4;border-color:#f9a79a}html.light .t-thumb{transform:translateX(18px);background:#dc4a30}
+.t-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.main{margin-left:252px;flex:1;padding:44px 44px 80px;min-height:100vh}
+.page-hdr{margin-bottom:40px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.page-hdr h1{font-family:'DM Serif Display',serif;font-size:30px;color:var(--text);margin-bottom:6px}
+.page-hdr p{font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.algo-section{padding:36px 0;border-bottom:1px solid var(--border)}.algo-section:last-child{border-bottom:none}
+.badge-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cat-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:color-mix(in srgb,var(--page-color) 12%,transparent);color:var(--page-color);border:1px solid color-mix(in srgb,var(--page-color) 28%,transparent)}
+.diff-F{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#3ecf7e18;color:#3ecf7e;border:1px solid #3ecf7e33}
+.diff-I{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f5a74218;color:#f5a742;border:1px solid #f5a74233}
+.diff-A{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f0756018;color:#f07560;border:1px solid #f0756033}
+.algo-title{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text);margin-bottom:6px}
+.algo-tagline{font-size:14px;color:var(--text2);font-style:italic;margin-bottom:24px;line-height:1.55}
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.block{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.block.full{grid-column:1/-1}
+.block h3{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.block p,.block li{font-size:13px;line-height:1.75;color:var(--text2)}.block p+p{margin-top:8px}
+.math-pre{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--page-color);border-radius:0 6px 6px 0;padding:11px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.8;white-space:pre;overflow-x:auto;margin-top:10px}
+.code-pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 15px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.75;white-space:pre;overflow-x:auto;margin-top:10px}
+.steps-ol{padding-left:18px;margin-top:6px}.steps-ol li{font-size:13px;line-height:1.7;color:var(--text2);margin-bottom:6px;padding-left:4px}.steps-ol li strong{color:var(--text);font-weight:500}
+.concepts-dl{margin-top:6px}.concepts-dl dt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--page-color);margin-top:10px;margin-bottom:2px}.concepts-dl dt:first-child{margin-top:0}
+.concepts-dl dd{font-size:12.5px;color:var(--text2);line-height:1.6;margin-left:0;padding-left:10px;border-left:2px solid var(--border)}
+.uc-list{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:6px}.uc-list li{font-size:13px;color:var(--text2);line-height:1.6;padding:8px 12px;background:var(--bg3);border-radius:6px;border-left:3px solid var(--page-color)}.uc-list li strong{color:var(--text);display:block;font-size:10.5px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.pitfall-list{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:6px}.pitfall-list li{font-size:12.5px;color:var(--text2);line-height:1.6;padding:7px 12px;border-radius:5px;background:rgba(240,117,96,.06);border-left:3px solid #f07560}.pitfall-list li strong{color:#f07560;font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px}
+.see-also{margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}.see-also-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}.see-also a{font-size:11px;font-family:'IBM Plex Mono',monospace;padding:3px 9px;border-radius:100px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);text-decoration:none;transition:color .12s,border-color .12s}.see-also a:hover{color:var(--page-color);border-color:var(--page-color)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:820px){.sidebar{display:none}.main{margin-left:0;padding:24px 16px 40px}.blocks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a href="index.html" class="back-link">← Back to Index</a>
+  <div class="sb-title">Deep<br>Learning</div>
+  <div class="sb-count">19 algorithms</div>
+  <div class="toc-label">Algorithms</div>
+  <a class="toc-link" href="#neural-net">Neural Network (MLP)</a>
+  <a class="toc-link" href="#cnn">CNN</a>
+  <a class="toc-link" href="#rnn-lstm">RNN / LSTM / GRU</a>
+  <a class="toc-link" href="#attention">Attention Mechanism</a>
+  <a class="toc-link" href="#transformer">Transformer</a>
+  <a class="toc-link" href="#embeddings">Embeddings</a>
+  <a class="toc-link" href="#gan">GAN</a>
+  <a class="toc-link" href="#vae">VAE</a>
+  <a class="toc-link" href="#diffusion">Diffusion Models</a>
+  <a class="toc-link" href="#resnet">ResNet</a>
+  <a class="toc-link" href="#bert">BERT</a>
+  <a class="toc-link" href="#gpt">GPT</a>
+  <a class="toc-link" href="#gnn">GNN</a>
+  <a class="toc-link" href="#contrastive">Contrastive Learning</a>
+  <a class="toc-link" href="#knowledge-distill">Knowledge Distillation</a>
+  <a class="toc-link" href="#lora">LoRA</a>
+  <a class="toc-link" href="#moe">Mixture of Experts</a>
+  <a class="toc-link" href="#rlhf">RLHF</a>
+  <a class="toc-link" href="#norm-flows">Normalizing Flows</a>
+  <div class="sb-divider"></div>
+  <div class="theme-row" onclick="toggleTheme()">
+    <div class="t-track"><div class="t-thumb"></div></div>
+    <span class="t-lbl" id="themeLabel">Dark mode</span>
+  </div>
+</aside>
+<main class="main">
+<div class="page-hdr">
+  <h1>Deep Learning</h1>
+  <p>19 algorithms · principle · math · steps · key concepts · use cases · code · pitfalls</p>
+</div>
+
+<!-- NEURAL NET -->
+<section class="algo-section" id="neural-net">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Neural Network (MLP)</h2>
+  <p class="algo-tagline">Stack layers of linear transformations and non-linear activations — the universal function approximator.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>A Multi-Layer Perceptron is a stack of fully-connected (dense) layers. Each layer applies an affine transformation followed by a non-linear activation function. The depth (number of layers) provides hierarchical feature composition; the width (neurons per layer) provides representational capacity. By the Universal Approximation Theorem, a network with one hidden layer and enough neurons can approximate any continuous function — in practice, depth provides exponential efficiency gains over width.</p>
+      <p>The network is trained end-to-end via backpropagation: compute gradients of the loss with respect to every parameter using the chain rule, then update parameters with a gradient-based optimiser (Adam, SGD+momentum). Each pass over the training set is one epoch; a mini-batch update occurs every forward+backward pass.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Layer l:  hˡ = σ(Wˡhˡ⁻¹ + bˡ)
+Activations:
+  ReLU:    σ(x) = max(0,x)
+  GELU:    σ(x) = x·Φ(x) (approx: xσ(1.702x))
+  Sigmoid: σ(x) = 1/(1+e⁻ˣ)
+  Tanh:    σ(x) = (eˣ−e⁻ˣ)/(eˣ+e⁻ˣ)
+Output (classification):
+  ŷ = softmax(Wᴸhᴸ⁻¹ + bᴸ)
+  = exp(zₖ)/Σⱼ exp(zⱼ)
+Loss:
+  Cross-entropy: L = −Σₖ yₖ log ŷₖ
+  MSE: L = ||y − ŷ||²
+Universal Approx: ∃ 1-hidden-layer net ε-approx of f</div>
+    </div>
+    <div class="block">
+      <h3>Algorithm Steps</h3>
+      <ol class="steps-ol">
+        <li><strong>Define architecture:</strong> input dim → hidden layers (width, activation) → output dim + activation.</li>
+        <li><strong>Initialise weights:</strong> He init for ReLU; Glorot/Xavier for tanh/sigmoid.</li>
+        <li><strong>Forward pass:</strong> propagate input through layers; compute loss.</li>
+        <li><strong>Backward pass:</strong> compute gradients ∂L/∂W for every layer via chain rule.</li>
+        <li><strong>Update:</strong> apply optimiser (Adam, SGD) to step parameters in negative gradient direction.</li>
+        <li><strong>Regularise:</strong> dropout, weight decay, early stopping to prevent overfitting.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>ReLU vs GELU</dt><dd>ReLU: fast, sparse gradients, dying ReLU problem. GELU: smooth, non-sparse, used in BERT/GPT. Leaky ReLU fixes dying neurons.</dd>
+        <dt>Vanishing Gradient</dt><dd>Deep networks with sigmoid/tanh saturate; gradients near zero prevent early layer learning. Solved by ReLU, BatchNorm, residual connections.</dd>
+        <dt>Weight Initialisation</dt><dd>He init: W ~ N(0, 2/fan_in) for ReLU. Glorot: W ~ N(0, 2/(fan_in+fan_out)). Bad init → training fails.</dd>
+        <dt>Batch Size</dt><dd>Large batches: stable gradients, fast per-epoch, poor generalisation. Small batches: noisy gradients act as regularisation. 32-256 common range.</dd>
+        <dt>Overfitting signals</dt><dd>Training loss &lt;&lt; val loss. Monitor val loss; use early stopping when val loss stops improving for N epochs.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Use Cases</h3>
+      <ul class="uc-list">
+        <li><strong>Tabular Data (Deep Networks)</strong>Entity embeddings for categoricals + BatchNorm + dropout often match or beat gradient boosting. TabNet, FT-Transformer architectures specialised for tabular.</li>
+        <li><strong>Multi-task Learning</strong>Shared backbone + task-specific heads. Learning related tasks together improves generalisation via shared representations.</li>
+        <li><strong>Feature Extraction</strong>Intermediate layer activations as embeddings for downstream tasks. Transfer learning baseline for any domain.</li>
+        <li><strong>Regression with Uncertainty</strong>MC Dropout: run forward passes with dropout active at inference; variance of K predictions = uncertainty estimate.</li>
+      </ul>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># PyTorch MLP with BatchNorm and Dropout</span>
+import torch, torch.nn as nn
+
+class MLP(nn.Module):
+    def __init__(self, in_dim, hidden=[256,128,64], out_dim=1, dropout=0.3):
+        super().__init__()
+        layers = []
+        dims = [in_dim] + hidden
+        for i in range(len(dims)-1):
+            layers += [nn.Linear(dims[i],dims[i+1]), nn.BatchNorm1d(dims[i+1]),
+                       nn.GELU(), nn.Dropout(dropout)]
+        layers.append(nn.Linear(dims[-1], out_dim))
+        self.net = nn.Sequential(*layers)
+        self._init_weights()
+    def _init_weights(self):
+        for m in self.modules():
+            if isinstance(m, nn.Linear):
+                nn.init.kaiming_normal_(m.weight, nonlinearity='relu')
+    def forward(self, x): return self.net(x)
+
+model = MLP(in_dim=X_train.shape[1], out_dim=num_classes)
+opt   = torch.optim.Adam(model.parameters(), lr=1e-3, weight_decay=1e-4)
+sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=100)</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Not normalising inputs</strong>Inputs with very different scales cause gradient imbalances. Always StandardScale tabular features; normalise images to [0,1] or [-1,1].</li>
+        <li><strong>Dying ReLU</strong>Neurons that output 0 for all inputs have zero gradient and never recover. Use He init + small learning rate; or Leaky ReLU/GELU.</li>
+        <li><strong>Learning rate too high</strong>Loss diverges or oscillates. Use learning rate finder (fastai LRFinder) or start with 1e-3 and halve on plateau.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#resnet">ResNet</a><a href="optimization.html#backprop">Backpropagation</a><a href="optimization.html#batch-norm">BatchNorm</a><a href="optimization.html#dropout">Dropout</a></div>
+</section>
+
+<!-- CNN -->
+<section class="algo-section" id="cnn">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">CNN — Convolutional Neural Network</h2>
+  <p class="algo-tagline">Exploit spatial locality and translation invariance — the same filter learned once is applied everywhere in the input.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>CNNs replace dense linear layers with convolution operations: a small learnable filter (kernel) slides across the input, computing dot products at each position. This enforces two key inductive biases: <em>locality</em> (pixels close together are related) and <em>translation equivariance</em> (if the input shifts, the feature map shifts by the same amount). The same filter weights are used at every position (weight sharing), reducing parameters from O(n²) to O(k²) where k is the kernel size.</p>
+      <p>Stacking convolution layers allows hierarchical feature learning: early layers detect edges and textures; middle layers detect parts; deep layers detect object-level patterns. Pooling (max or average) progressively reduces spatial resolution while increasing receptive field, making representations invariant to small translations.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Convolution: (I ★ K)[i,j] = Σ_m Σ_n I[i+m,j+n]·K[m,n]
+Output size: ⌊(W−F+2P)/S⌋+1
+  W=input width, F=filter size, P=padding, S=stride
+Channels: output has C_out feature maps (one per filter)
+Parameter count: C_out × C_in × F × F + C_out (bias)
+Receptive field after L layers: (F−1)×L + 1
+Max pool: y[i,j] = max over pool window at (i,j)
+BatchNorm after conv (pre-activation or post):
+  ẑ = (z−μ)/σ × γ + β  (learnable γ,β)
+Depthwise separable conv: C_in×k² + C_in×C_out (MobileNet)</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Receptive Field</dt><dd>Region of input that influences a neuron's output. Grows with depth. Large receptive field needed for global features.</dd>
+        <dt>Padding</dt><dd>'same' padding preserves spatial size; 'valid' reduces it. Use 'same' padding in residual connections to keep dimensions aligned.</dd>
+        <dt>Stride</dt><dd>Step size of filter slide. Stride=2 halves spatial dimensions — faster than pooling, learned downsampling.</dd>
+        <dt>1×1 Convolution</dt><dd>Channel mixing without spatial aggregation. Used to reduce/increase channel count cheaply (Inception, MobileNet bottlenecks).</dd>
+        <dt>Depthwise Separable</dt><dd>Factorises conv into spatial (per channel) + pointwise (1×1). ~8-9× fewer parameters than standard conv. MobileNet, EfficientNet use this.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Use Cases</h3>
+      <ul class="uc-list">
+        <li><strong>Image Classification</strong>ResNet, EfficientNet → ImageNet. Backbone pretrained on ImageNet fine-tuned on domain-specific classification in &lt;100 lines.</li>
+        <li><strong>Object Detection</strong>YOLO, Faster R-CNN: CNN backbone + region proposal / anchor heads. Real-time at 30-100 FPS on GPU.</li>
+        <li><strong>1D Time-Series</strong>1D CNN over sensor windows. Faster than LSTM, competitive accuracy for fixed-length sequences. WaveNet uses dilated 1D convs.</li>
+        <li><strong>Text Classification (TextCNN)</strong>Conv filters of widths 3,4,5 over word embeddings → n-gram feature detectors. Simple, fast, strong baseline.</li>
+      </ul>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Fine-tune EfficientNet on custom image dataset</span>
+import torch, torch.nn as nn
+from torchvision import models, transforms
+
+<span style="color:#4e5a6e"># Load pretrained backbone</span>
+backbone = models.efficientnet_b0(weights='IMAGENET1K_V1')
+backbone.classifier[1] = nn.Linear(backbone.classifier[1].in_features, num_classes)
+
+<span style="color:#4e5a6e"># Freeze backbone, train head only first</span>
+for p in backbone.features.parameters(): p.requires_grad = False
+
+opt = torch.optim.Adam(backbone.classifier.parameters(), lr=1e-3)
+<span style="color:#4e5a6e"># After 5 epochs, unfreeze and fine-tune all layers with lower LR</span>
+for p in backbone.parameters(): p.requires_grad = True
+opt = torch.optim.Adam(backbone.parameters(), lr=1e-4, weight_decay=1e-4)
+
+transform = transforms.Compose([
+    transforms.Resize(256), transforms.CenterCrop(224),
+    transforms.ToTensor(),
+    transforms.Normalize([0.485,0.456,0.406],[0.229,0.224,0.225])
+])</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Not using pretrained weights</strong>Training from scratch needs 1M+ images. Always start from ImageNet pretrained for vision tasks — even for medical/satellite imagery.</li>
+        <li><strong>Wrong input normalisation</strong>PyTorch pretrained models expect ImageNet mean/std normalisation. Wrong normalisation degrades performance significantly.</li>
+        <li><strong>Overfitting with small datasets</strong>Use heavy augmentation (RandomCrop, ColorJitter, Cutout), dropout, and shorter fine-tuning. Freeze early layers.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#resnet">ResNet</a><a href="#neural-net">MLP</a><a href="optimization.html#data-augmentation">Data Augmentation</a></div>
+</section>
+
+<!-- RNN LSTM -->
+<section class="algo-section" id="rnn-lstm">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">RNN / LSTM / GRU</h2>
+  <p class="algo-tagline">Process sequences by maintaining hidden state — information flows through time, not just through depth.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>A vanilla RNN processes each token xₜ together with the previous hidden state hₜ₋₁, producing a new hidden state hₜ = tanh(Whh·hₜ₋₁ + Wxh·xₜ + b). This recurrence models temporal dependencies. However, gradients are multiplied through T timesteps during backpropagation through time (BPTT); if ||Whh|| &lt; 1, gradients vanish; if &gt; 1, they explode.</p>
+      <p>LSTM solves this with a separate cell state cₜ that acts as a "conveyor belt" — gradients flow back through it with minimal modification. Four gates (forget, input, output, and cell) control what information to retain, add, and expose. GRU simplifies to two gates (reset, update) with fewer parameters while achieving similar performance to LSTM in most tasks.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Vanilla RNN:
+  hₜ = tanh(Whh hₜ₋₁ + Wxh xₜ + b)
+  BPTT: ∂L/∂W ∝ Π_{t=1}^{T} Whh → vanish/explode
+LSTM Gates:
+  fₜ = σ(Wf·[hₜ₋₁,xₜ] + bf)   (forget)
+  iₜ = σ(Wi·[hₜ₋₁,xₜ] + bi)   (input)
+  c̃ₜ = tanh(Wc·[hₜ₋₁,xₜ] + bc)
+  cₜ = fₜ⊙cₜ₋₁ + iₜ⊙c̃ₜ        (cell update)
+  oₜ = σ(Wo·[hₜ₋₁,xₜ] + bo)   (output)
+  hₜ = oₜ⊙tanh(cₜ)
+GRU (fewer params):
+  zₜ = σ(Wz·[hₜ₋₁,xₜ])         (update gate)
+  rₜ = σ(Wr·[hₜ₋₁,xₜ])         (reset gate)
+  h̃ₜ = tanh(W·[rₜ⊙hₜ₋₁,xₜ])
+  hₜ = (1−zₜ)⊙hₜ₋₁ + zₜ⊙h̃ₜ</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>BPTT (Backprop Through Time)</dt><dd>Unroll RNN across T timesteps, apply standard backprop. Truncated BPTT limits unroll to k steps for memory and speed.</dd>
+        <dt>Bidirectional RNN</dt><dd>Two RNNs — one processes left-to-right, one right-to-left. Concatenate hidden states for each token. Both past and future context available (not for autoregressive).</dd>
+        <dt>Gradient Clipping</dt><dd>Essential for RNNs. Clip gradient norm to max value (typically 1.0-5.0) to prevent exploding gradients.</dd>
+        <dt>Seq2Seq with Attention</dt><dd>Encoder RNN → context vector → decoder RNN. Attention allows decoder to look back at all encoder states, solving the fixed-size bottleneck.</dd>
+        <dt>When to use vs Transformer</dt><dd>LSTM: short sequences (&lt;100 tokens), streaming inference (causal), limited memory. Transformer: longer sequences, parallelisable training. LSTM largely superseded for NLP but still competitive for time-series.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Stacked Bidirectional LSTM for sequence classification</span>
+import torch, torch.nn as nn
+
+class BiLSTMClassifier(nn.Module):
+    def __init__(self, vocab_size, emb_dim, hidden, n_layers, n_classes, dropout=0.3):
+        super().__init__()
+        self.emb = nn.Embedding(vocab_size, emb_dim, padding_idx=0)
+        self.lstm = nn.LSTM(emb_dim, hidden, num_layers=n_layers,
+                             bidirectional=True, batch_first=True,
+                             dropout=dropout)
+        self.head = nn.Linear(hidden*2, n_classes)
+        self.drop = nn.Dropout(dropout)
+    def forward(self, x, lengths):
+        e = self.drop(self.emb(x))
+        packed = nn.utils.rnn.pack_padded_sequence(e, lengths, batch_first=True, enforce_sorted=False)
+        _, (h, _) = self.lstm(packed)
+        h_cat = torch.cat([h[-2], h[-1]], dim=1)  <span style="color:#4e5a6e"># last layer, both directions</span>
+        return self.head(self.drop(h_cat))</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#attention">Attention</a><a href="#transformer">Transformer</a><a href="optimization.html#gradient-clipping">Gradient Clipping</a></div>
+</section>
+
+<!-- ATTENTION -->
+<section class="algo-section" id="attention">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Attention Mechanism</h2>
+  <p class="algo-tagline">Let every output position look at every input position — replace the sequential bottleneck with direct, weighted connections.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Attention computes a weighted average of values V, where the weights are learned similarity scores between queries Q and keys K. Each output position creates a query, compares it to all key positions, converts similarities to a probability distribution via softmax, and sums the corresponding values. This eliminates the fixed-size bottleneck of seq2seq RNNs and allows direct gradient flow from output to any input token.</p>
+      <p>Scaled dot-product attention divides by √dₖ before softmax to prevent the dot products from growing large in high dimensions, which would push softmax into saturation. Multi-head attention runs h parallel attention heads with different learned projections, allowing the model to simultaneously attend to information from different representation subspaces at different positions.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Attention(Q,K,V) = softmax(QKᵀ/√dₖ)·V
+  Q = XWQ ∈ ℝⁿˣᵈᵏ  (queries)
+  K = XWK ∈ ℝᵐˣᵈᵏ  (keys)
+  V = XWV ∈ ℝᵐˣᵈᵛ  (values)
+Score: eᵢⱼ = qᵢ·kⱼ/√dₖ  (compatibility)
+Weights: αᵢⱼ = exp(eᵢⱼ)/Σⱼ exp(eᵢⱼ) (softmax)
+Output: zᵢ = Σⱼ αᵢⱼ vⱼ
+Multi-Head:
+  headₕ = Attention(QWQₕ, KWKₕ, VWVₕ)
+  MHA(Q,K,V) = Concat(head₁,…,headₕ)Wₒ
+Complexity: O(n²·d) in sequence length n → Flash Attention
+Cross-attn: Q from decoder, K,V from encoder</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Scaled dot-product attention from scratch</span>
+import torch, torch.nn as nn, torch.nn.functional as F, math
+
+def scaled_dot_product_attention(Q, K, V, mask=None):
+    d_k = Q.size(-1)
+    scores = torch.matmul(Q, K.transpose(-2,-1)) / math.sqrt(d_k)  <span style="color:#4e5a6e"># (B,H,n,m)</span>
+    if mask is not None:
+        scores = scores.masked_fill(mask == 0, -1e9)
+    weights = F.softmax(scores, dim=-1)
+    return torch.matmul(weights, V), weights
+
+class MultiHeadAttention(nn.Module):
+    def __init__(self, d_model, n_heads):
+        super().__init__()
+        assert d_model % n_heads == 0
+        self.d_k = d_model // n_heads; self.h = n_heads
+        self.qkv = nn.Linear(d_model, 3*d_model)
+        self.out = nn.Linear(d_model, d_model)
+    def forward(self, x, mask=None):
+        B,T,D = x.shape
+        qkv = self.qkv(x).reshape(B,T,3,self.h,self.d_k).permute(2,0,3,1,4)
+        q,k,v = qkv[0],qkv[1],qkv[2]
+        attn, _ = scaled_dot_product_attention(q,k,v,mask)
+        return self.out(attn.transpose(1,2).reshape(B,T,D))</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#transformer">Transformer</a><a href="#bert">BERT</a><a href="#gpt">GPT</a></div>
+</section>
+
+<!-- TRANSFORMER -->
+<section class="algo-section" id="transformer">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Transformer</h2>
+  <p class="algo-tagline">All-attention architecture with no recurrence — processes the entire sequence in parallel, quadratic in length but fully parallelisable.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>The Transformer (Vaswani et al., 2017) replaces recurrence entirely with multi-head self-attention and feed-forward layers. Every token attends to every other token in parallel — no sequential dependency. This enables massive GPU parallelism during training and eliminates the vanishing gradient problem over long sequences.</p>
+      <p>The encoder-decoder structure: the encoder processes the source sequence into contextual representations; the decoder generates the target sequence autoregressively, using causal (masked) self-attention and cross-attention over the encoder output. Positional encodings inject sequence order since attention is permutation-invariant. Layer Norm + residual connections stabilise training across many layers.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Positional Encoding:
+  PE(pos,2i)   = sin(pos/10000^{2i/d})
+  PE(pos,2i+1) = cos(pos/10000^{2i/d})
+Encoder block:
+  x = x + MHA(LayerNorm(x))            (self-attn + residual)
+  x = x + FFN(LayerNorm(x))            (FFN + residual)
+FFN: 2 linear layers with GELU:
+  FFN(x) = max(0, xW₁+b₁)W₂+b₂
+  or GELU(xW₁+b₁)W₂+b₂
+Decoder block adds:
+  x = x + CrossMHA(LayerNorm(x), encoder_out)
+Causal mask: upper triangle −∞ so tokens cannot attend to future
+Scaling: O(n²·d) attention; Flash Attention reduces memory to O(n)</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Pre-LN vs Post-LN</dt><dd>Original paper uses Post-LN (after residual). Pre-LN (before) is more stable and now standard in large models. Eliminates need for careful LR warmup.</dd>
+        <dt>Flash Attention</dt><dd>IO-aware implementation of scaled dot-product attention. Tiles K,V blocks to fit in SRAM. Same output, 2-4× faster, O(n) memory vs O(n²). Use xformers or flash-attn package.</dd>
+        <dt>Positional Encoding Variants</dt><dd>Sinusoidal (original), Learned absolute, Relative Position Bias (T5), RoPE (LLaMA/GPT-NeoX): rotates Q,K by position angle — generalises to longer sequences than trained on.</dd>
+        <dt>KV Cache (inference)</dt><dd>Cache K and V for all previous tokens in autoregressive decoding; only compute Q for the new token. Reduces inference from O(T²) to O(T).</dd>
+        <dt>Context Length</dt><dd>Limited by quadratic attention. 4K (GPT-4 base), 32K (GPT-4 Turbo), 200K (Claude 3). Extended via sliding window (Longformer), sparse attention, or RoPE extrapolation.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Minimal Transformer encoder block</span>
+import torch.nn as nn
+
+class TransformerBlock(nn.Module):
+    def __init__(self, d_model=512, n_heads=8, d_ff=2048, dropout=0.1):
+        super().__init__()
+        self.attn = nn.MultiheadAttention(d_model, n_heads, dropout=dropout, batch_first=True)
+        self.ff = nn.Sequential(nn.Linear(d_model,d_ff), nn.GELU(),
+                                 nn.Dropout(dropout), nn.Linear(d_ff,d_model))
+        self.ln1 = nn.LayerNorm(d_model)
+        self.ln2 = nn.LayerNorm(d_model)
+        self.drop = nn.Dropout(dropout)
+    def forward(self, x, mask=None):
+        <span style="color:#4e5a6e"># Pre-LN (modern standard)</span>
+        attn_out, _ = self.attn(self.ln1(x), self.ln1(x), self.ln1(x), attn_mask=mask)
+        x = x + self.drop(attn_out)
+        x = x + self.drop(self.ff(self.ln2(x)))
+        return x
+
+<span style="color:#4e5a6e"># For practical use, Hugging Face Transformers:</span>
+<span style="color:#4e5a6e"># from transformers import AutoModel, AutoTokenizer</span>
+<span style="color:#4e5a6e"># model = AutoModel.from_pretrained('bert-base-uncased')</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#attention">Attention</a><a href="#bert">BERT</a><a href="#gpt">GPT</a><a href="#lora">LoRA</a></div>
+</section>
+
+<!-- EMBEDDINGS -->
+<section class="algo-section" id="embeddings">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Embeddings</h2>
+  <p class="algo-tagline">Map discrete tokens to dense continuous vectors where geometric relationships encode semantic relationships.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>An embedding layer is a learnable lookup table: each token ID maps to a dense vector of dimension d. Unlike one-hot encodings (sparse, no similarity), embeddings place semantically similar tokens near each other. Word2Vec (Skip-gram and CBOW) learns embeddings by predicting context words from a target word or vice versa — the famous king − man + woman ≈ queen property emerges from this training signal.</p>
+      <p>In modern deep learning, embeddings are typically just the first layer of a larger model, fine-tuned end-to-end. Entity embeddings (for categorical features in tabular data) replace one-hot encodings with learned low-dimensional representations, dramatically reducing dimensionality while capturing ordinal and semantic structure. Sentence/document embeddings (from BERT, Sentence-BERT) enable semantic search via nearest-neighbour lookup.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Lookup: e(w) = E[index(w)] ∈ ℝᵈ  (row of matrix E)
+Word2Vec Skip-gram:
+  P(wₒ|wᵢ) = exp(eₒᵀeᵢ) / Σ_w exp(eₒᵀeᵢ)
+  Loss: −Σ log P(context|target)  (NCE or negative sampling)
+GloVe:
+  J = Σᵢⱼ f(Xᵢⱼ)(eᵢᵀẽⱼ + bᵢ + b̃ⱼ − log Xᵢⱼ)²
+  Xᵢⱼ = co-occurrence count
+Dot-product similarity: cos(e₁,e₂) = e₁·e₂/(||e₁||·||e₂||)
+Embedding dim rules of thumb:
+  Vocab/categoricals: dim = min(600, round(1.6 × n_cats^0.56))
+  BERT: 768; GPT-3: 12288</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Sentence embeddings for semantic search</span>
+from sentence_transformers import SentenceTransformer
+import numpy as np
+
+model = SentenceTransformer('all-MiniLM-L6-v2')  <span style="color:#4e5a6e"># 384-dim, fast</span>
+docs = ["Machine learning is fascinating", "Deep neural networks", ...]
+embeddings = model.encode(docs, batch_size=64, normalize_embeddings=True)
+
+<span style="color:#4e5a6e"># Similarity search</span>
+query_emb = model.encode(["neural networks for classification"], normalize_embeddings=True)
+scores = embeddings @ query_emb.T          <span style="color:#4e5a6e"># cosine similarity (normalised)</span>
+top_k = np.argsort(scores.flatten())[::-1][:5]
+
+<span style="color:#4e5a6e"># Entity embeddings for tabular data (PyTorch)</span>
+<span style="color:#4e5a6e"># emb = nn.Embedding(num_categories, embedding_dim)</span>
+<span style="color:#4e5a6e"># x_emb = emb(category_indices)  # (batch, emb_dim)</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#transformer">Transformer</a><a href="#bert">BERT</a><a href="#contrastive">Contrastive Learning</a></div>
+</section>
+
+<!-- GAN -->
+<section class="algo-section" id="gan">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">GAN — Generative Adversarial Network</h2>
+  <p class="algo-tagline">Generator vs discriminator — a minimax game where each pushes the other to improve until samples are indistinguishable from real data.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>GANs pit two networks against each other: the Generator G maps latent noise z → fake samples; the Discriminator D tries to distinguish real from fake. G is trained to fool D; D is trained to catch G. At Nash equilibrium, G produces samples from the true data distribution and D can do no better than random guessing.</p>
+      <p>In practice, the original GAN objective suffers from mode collapse and training instability. Key improvements: WGAN uses Wasserstein distance instead of JS divergence (more stable gradients); WGAN-GP adds a gradient penalty instead of weight clipping; StyleGAN uses a style-based generator with AdaIN for controlled image synthesis; ConditionalGAN conditions both G and D on class labels enabling class-controlled generation.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Minimax objective:
+  min_G max_D V(G,D) =
+    E_{x~p_data}[log D(x)] + E_{z~p_z}[log(1−D(G(z)))]
+D optimal: D*(x) = p_data(x)/(p_data(x)+p_g(x))
+G trained to: max E_{z}[log D(G(z))]  (non-saturating)
+WGAN objective (1-Lipschitz constraint on D):
+  W(p_r,p_g) = max_{||D||_L≤1} E_{x~p_r}[D(x)] − E_{ẑ~p_g}[D(ẑ)]
+WGAN-GP: add λ E[(||∇D(x̂)||−1)²]  (gradient penalty)
+StyleGAN AdaIN:
+  AdaIN(xᵢ,y) = yₛ·(xᵢ−μ(xᵢ))/σ(xᵢ) + yb  (style modulation)</div>
+    </div>
+    <div class="block full">
+      <h3>Use Cases</h3>
+      <ul class="uc-list">
+        <li><strong>Image Synthesis</strong>StyleGAN3 generates photorealistic faces (NVIDIA). Used in avatar generation, virtual try-on, game asset creation.</li>
+        <li><strong>Data Augmentation</strong>GAN-generated synthetic samples for rare classes or privacy-sensitive data (medical imaging).</li>
+        <li><strong>Image-to-Image Translation</strong>Pix2Pix, CycleGAN: satellite → map, sketch → photo, horse → zebra. No paired data needed for CycleGAN.</li>
+        <li><strong>Tabular Data Synthesis</strong>CTGAN models mixed discrete/continuous tabular data for privacy-preserving data sharing.</li>
+      </ul>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Mode collapse</strong>G collapses to generating a small subset of modes. Use minibatch discrimination, diversity loss, or WGAN. Monitor sample diversity during training.</li>
+        <li><strong>Training instability</strong>G and D must be balanced. If D is too strong, G gets no useful gradient. Use spectral normalisation on D; lower D learning rate.</li>
+        <li><strong>Evaluation is hard</strong>Loss curves do not track quality. Use FID (Fréchet Inception Distance) and IS (Inception Score) on large sample sets.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#vae">VAE</a><a href="#diffusion">Diffusion Models</a><a href="#norm-flows">Normalizing Flows</a></div>
+</section>
+
+<!-- VAE -->
+<section class="algo-section" id="vae">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">VAE — Variational Autoencoder</h2>
+  <p class="algo-tagline">Encode inputs as distributions, not points — the reparameterisation trick enables generation and structured latent interpolation.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>A VAE learns a probabilistic encoder q_φ(z|x) that maps input x to a distribution over latent codes (not a single point), and a probabilistic decoder p_θ(x|z) that generates samples from the latent code. The model is trained by maximising the Evidence Lower BOund (ELBO): reconstruction accuracy minus KL divergence from the latent distribution to a prior N(0,I).</p>
+      <p>The reparameterisation trick makes backpropagation through the sampling step tractable: instead of sampling z ~ N(μ,σ²) directly (non-differentiable), write z = μ + σ·ε where ε ~ N(0,1). Gradients flow through μ and σ but not through the random noise ε. The KL term acts as a regulariser on the latent space, enforcing continuity and enabling meaningful interpolations between data points.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Encoder: q_φ(z|x) = N(μ_φ(x), diag(σ²_φ(x)))
+Decoder: p_θ(x|z) = N(μ_θ(z), I)  or Bernoulli
+ELBO objective:
+  L = E_{z~q}[log p_θ(x|z)] − KL(q_φ(z|x)||p(z))
+  = Reconstruction − KL
+KL (Gaussian–Gaussian):
+  KL(N(μ,σ²)||N(0,I)) = ½Σ(μ²+σ²−log σ²−1)
+Reparameterisation:
+  z = μ + σ⊙ε,  ε ~ N(0,I)  (backprop through μ,σ)
+β-VAE: L = recon + β·KL  (β>1 → disentangled latents)
+VQ-VAE: discrete latent codes via vector quantisation</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># VAE with reparameterisation trick</span>
+import torch, torch.nn as nn, torch.nn.functional as F
+
+class VAE(nn.Module):
+    def __init__(self, in_dim, latent_dim):
+        super().__init__()
+        self.enc = nn.Sequential(nn.Linear(in_dim,256),nn.ReLU(),nn.Linear(256,128),nn.ReLU())
+        self.fc_mu    = nn.Linear(128, latent_dim)
+        self.fc_logvar = nn.Linear(128, latent_dim)
+        self.dec = nn.Sequential(nn.Linear(latent_dim,128),nn.ReLU(),
+                                  nn.Linear(128,256),nn.ReLU(),nn.Linear(256,in_dim))
+    def encode(self, x):
+        h = self.enc(x); return self.fc_mu(h), self.fc_logvar(h)
+    def reparameterise(self, mu, logvar):
+        std = torch.exp(0.5*logvar)
+        return mu + std * torch.randn_like(std)    <span style="color:#4e5a6e"># reparameterisation trick</span>
+    def forward(self, x):
+        mu, logvar = self.encode(x)
+        z = self.reparameterise(mu, logvar)
+        x_hat = self.dec(z)
+        return x_hat, mu, logvar
+
+def vae_loss(x, x_hat, mu, logvar, beta=1.0):
+    recon = F.mse_loss(x_hat, x, reduction='sum')
+    kl    = -0.5 * torch.sum(1 + logvar - mu.pow(2) - logvar.exp())
+    return (recon + beta * kl) / x.size(0)</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#gan">GAN</a><a href="#diffusion">Diffusion Models</a><a href="unsupervised.html#autoencoder">Autoencoder</a></div>
+</section>
+
+<!-- DIFFUSION -->
+<section class="algo-section" id="diffusion">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">Diffusion Models</h2>
+  <p class="algo-tagline">Gradually add noise to data until it becomes Gaussian, then learn to reverse this process — the denoising score matching framework.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Diffusion models define a forward process that gradually corrupts data by adding Gaussian noise over T timesteps, until xₜ ≈ N(0,I). A neural network is trained to reverse this corruption: given noisy xₜ, predict the original image or the noise added at step t. At inference, start from pure Gaussian noise and iteratively apply the learned denoiser over T steps (DDPM) or fewer steps using deterministic sampling (DDIM, 10-100× faster).</p>
+      <p>Conditioning (text prompts, class labels) is injected via cross-attention inside the U-Net denoiser (Stable Diffusion) or via classifier-free guidance (CFG): train both conditional and unconditional by randomly dropping the condition; at inference combine both: ε = ε_uncond + w·(ε_cond − ε_uncond). Larger w = stronger prompt adherence, more diversity sacrificed.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Forward process: q(xₜ|xₜ₋₁) = N(xₜ; √(1−βₜ)xₜ₋₁, βₜI)
+Closed-form:    q(xₜ|x₀) = N(xₜ; √ᾱₜ x₀, (1−ᾱₜ)I)
+  αₜ=1−βₜ,  ᾱₜ=Πᵢ₌₁ᵗ αᵢ  (noise schedule)
+Reverse (learned): p_θ(xₜ₋₁|xₜ) = N(xₜ₋₁; μ_θ(xₜ,t), σₜ²I)
+DDPM training loss:
+  L = E_{x₀,ε,t}[||ε − ε_θ(√ᾱₜ x₀ + √(1−ᾱₜ)ε, t)||²]
+  (predict noise ε ~ N(0,I))
+DDIM: deterministic sampling, fewer steps (10-50 vs 1000)
+CFG: ε_guided = ε_uncond + w·(ε_cond − ε_uncond)
+Latent Diffusion: compress x₀→z via VAE; diffuse in latent space</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Stable Diffusion inference via diffusers</span>
+from diffusers import StableDiffusionPipeline, DPMSolverMultistepScheduler
+import torch
+
+pipe = StableDiffusionPipeline.from_pretrained(
+    "stabilityai/stable-diffusion-2-1",
+    torch_dtype=torch.float16
+).to("cuda")
+
+<span style="color:#4e5a6e"># Faster sampling with DPM-Solver++ (20 steps vs 50)</span>
+pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
+
+images = pipe(
+    prompt="a photorealistic satellite image of a city at night",
+    negative_prompt="blurry, low quality, cartoon",
+    num_inference_steps=20,
+    guidance_scale=7.5,       <span style="color:#4e5a6e"># CFG scale w</span>
+    num_images_per_prompt=4
+).images</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#vae">VAE</a><a href="#gan">GAN</a><a href="#norm-flows">Normalizing Flows</a></div>
+</section>
+
+<!-- RESNET -->
+<section class="algo-section" id="resnet">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">ResNet — Residual Networks</h2>
+  <p class="algo-tagline">Skip connections let gradients bypass layers — enabling 100+ layer networks by reformulating as learning residuals.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>He et al. observed that very deep plain networks (50+ layers) perform worse than shallower ones even on training data — a "degradation problem" not explained by overfitting. The insight: instead of learning the mapping H(x), let the layer learn the residual F(x) = H(x) − x, so H(x) = F(x) + x. If the optimal function is close to identity, F(x) can be driven to zero by setting weights small. The skip connection also provides a direct highway for gradients to flow back to early layers.</p>
+      <p>Bottleneck blocks (ResNet-50+) use 1×1 → 3×3 → 1×1 convolutions to reduce channel count before the expensive 3×3 conv, cutting parameters ~4×. DenseNet takes this further: each layer connects to all subsequent layers. EfficientNet scales depth/width/resolution jointly for optimal efficiency.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Residual block: y = F(x,{Wᵢ}) + x
+  F = BN→ReLU→Conv→BN→ReLU→Conv  (BasicBlock)
+Gradient: ∂L/∂x = ∂L/∂y · (1 + ∂F/∂x)
+  → gradient has term 1, avoids vanishing
+Projection shortcut (channel mismatch):
+  y = F(x,{Wᵢ}) + Wₛ x  (1×1 conv for dim match)
+Bottleneck (ResNet-50):
+  1×1 (256→64) → 3×3 (64→64) → 1×1 (64→256)
+Pre-activation ResNet: BN→ReLU before conv (better at depth)
+DenseNet: x_l = H_l([x₀, x₁, …, x_{l-1}])  (concat all prev)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Custom ResNet block + modern torchvision pretrained</span>
+import torch.nn as nn
+from torchvision.models import resnet50, ResNet50_Weights
+
+class ResBlock(nn.Module):
+    def __init__(self, channels):
+        super().__init__()
+        self.block = nn.Sequential(
+            nn.Conv2d(channels, channels, 3, padding=1, bias=False),
+            nn.BatchNorm2d(channels), nn.ReLU(inplace=True),
+            nn.Conv2d(channels, channels, 3, padding=1, bias=False),
+            nn.BatchNorm2d(channels)
+        )
+        self.relu = nn.ReLU(inplace=True)
+    def forward(self, x):
+        return self.relu(self.block(x) + x)  <span style="color:#4e5a6e"># residual connection</span>
+
+<span style="color:#4e5a6e"># Transfer learning with pretrained ResNet-50</span>
+model = resnet50(weights=ResNet50_Weights.IMAGENET1K_V2)
+model.fc = nn.Linear(model.fc.in_features, num_classes)
+<span style="color:#4e5a6e"># Fine-tune with differential learning rates</span>
+opt = torch.optim.Adam([
+    {'params': model.layer4.parameters(), 'lr': 1e-4},
+    {'params': model.fc.parameters(), 'lr': 1e-3}
+])</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#cnn">CNN</a><a href="#neural-net">MLP</a><a href="optimization.html#batch-norm">BatchNorm</a></div>
+</section>
+
+<!-- BERT -->
+<section class="algo-section" id="bert">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">BERT</h2>
+  <p class="algo-tagline">Bidirectionally pretrained transformer — reads the entire context before predicting, ideal for understanding tasks.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>BERT (Bidirectional Encoder Representations from Transformers) is pretrained with two objectives: Masked Language Modelling (MLM) randomly masks 15% of tokens and trains the model to predict them using all surrounding context (bidirectional); Next Sentence Prediction (NSP) trains the model to determine if two sentences are consecutive (later ablated — RoBERTa drops NSP). Bidirectionality is the key distinction from GPT: BERT sees both left and right context simultaneously.</p>
+      <p>For fine-tuning, prepend the [CLS] token; its final hidden state is used as the sequence representation. Fine-tuning adds a linear head on [CLS] (classification), the first token of each word (NER/token classification), or answer span prediction (QA). Fine-tuning for 3-5 epochs with lr=2e-5 typically achieves near-SOTA on many NLP benchmarks.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Input: [CLS] w₁ w₂ … wₙ [SEP] (+ segment, position embeddings)
+MLM: mask 15% tokens; 80% → [MASK], 10% → random, 10% → unchanged
+  L_MLM = −E[log p(wᵢ | context)]  (only at masked positions)
+NSP: p(isNext | [CLS] rep)         (binary classification)
+BERT-base: 12 layers, 12 heads, d=768, 110M params
+BERT-large: 24 layers, 16 heads, d=1024, 340M params
+Fine-tune head (classification):
+  y = softmax(Wh[CLS] + b)
+  L_ft = CE(y, y_true)
+RoBERTa: dynamic masking, no NSP, larger batches, more data
+DistilBERT: 6 layers, ~40% smaller, 97% of BERT performance</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Fine-tune BERT for text classification</span>
+from transformers import AutoTokenizer, AutoModelForSequenceClassification, Trainer, TrainingArguments
+
+tokenizer = AutoTokenizer.from_pretrained('bert-base-uncased')
+model = AutoModelForSequenceClassification.from_pretrained('bert-base-uncased', num_labels=2)
+
+def tokenize(batch):
+    return tokenizer(batch['text'], truncation=True, max_length=128, padding='max_length')
+
+dataset = dataset.map(tokenize, batched=True)
+
+args = TrainingArguments(
+    output_dir='./results', num_train_epochs=3,
+    per_device_train_batch_size=32, per_device_eval_batch_size=64,
+    learning_rate=2e-5, weight_decay=0.01,
+    warmup_ratio=0.1, evaluation_strategy='epoch',
+    load_best_model_at_end=True, metric_for_best_model='f1'
+)
+trainer = Trainer(model=model, args=args, train_dataset=dataset['train'],
+                   eval_dataset=dataset['validation'], compute_metrics=compute_metrics)
+trainer.train()</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#transformer">Transformer</a><a href="#gpt">GPT</a><a href="#lora">LoRA</a></div>
+</section>
+
+<!-- GPT -->
+<section class="algo-section" id="gpt">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">GPT — Autoregressive Language Models</h2>
+  <p class="algo-tagline">Predict the next token from all previous tokens — causal masking enables parallel training of a left-to-right generator.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>GPT-family models use the decoder-only Transformer with causal (left-to-right) masking. During training, the model sees the full sequence but predicts each token using only previous tokens — this allows fully parallel training while maintaining an autoregressive structure. The training objective is simple: maximise the log probability of the next token given all preceding tokens.</p>
+      <p>Scale is the key driver: GPT-3 (175B), GPT-4 (estimated 1T+ sparse), and Llama-2/3 demonstrate that larger models trained on more data exhibit emergent capabilities (few-shot prompting, chain-of-thought reasoning, in-context learning) that smaller models lack. In-context learning: provide examples in the prompt at inference — no gradient update needed — leveraging implicit optimisation from pretraining.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Autoregressive factorisation:
+  p(x₁,…,xₙ) = Π_{t=1}^{n} p(xₜ|x₁,…,xₜ₋₁)
+Training loss (causal LM):
+  L = −(1/T) Σₜ log p_θ(xₜ|x₁,…,xₜ₋₁)
+Causal mask: mask[i,j] = −∞ if j > i  (upper triangle)
+Greedy decoding: xₜ = argmax p(x|x₁:t-1)
+Temperature sampling: P'(x) ∝ exp(logit(x)/T)
+  T→0: greedy; T=1: model distribution; T>1: more diverse
+Top-p (nucleus): sample from smallest vocab subset with cumulative P ≥ p
+Perplexity: PPL = exp(L)  (lower = better; measured on held-out text)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># GPT-2 fine-tuning for domain adaptation</span>
+from transformers import AutoTokenizer, AutoModelForCausalLM, Trainer, TrainingArguments
+from datasets import load_dataset
+
+model_name = 'gpt2'  <span style="color:#4e5a6e"># or 'gpt2-medium', 'meta-llama/Llama-2-7b-hf'</span>
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+tokenizer.pad_token = tokenizer.eos_token
+model = AutoModelForCausalLM.from_pretrained(model_name)
+
+<span style="color:#4e5a6e"># Inference with sampling</span>
+inputs = tokenizer("The capital of France is", return_tensors='pt')
+outputs = model.generate(
+    **inputs, max_new_tokens=50,
+    do_sample=True, temperature=0.8, top_p=0.9,
+    repetition_penalty=1.1,
+    pad_token_id=tokenizer.eos_token_id
+)
+print(tokenizer.decode(outputs[0], skip_special_tokens=True))
+
+<span style="color:#4e5a6e"># For efficient fine-tuning, use LoRA (see LoRA section)</span>
+<span style="color:#4e5a6e"># from peft import get_peft_model, LoraConfig</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#transformer">Transformer</a><a href="#bert">BERT</a><a href="#lora">LoRA</a><a href="#rlhf">RLHF</a></div>
+</section>
+
+<!-- GNN -->
+<section class="algo-section" id="gnn">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">GNN — Graph Neural Networks</h2>
+  <p class="algo-tagline">Generalise deep learning to graph-structured data — nodes aggregate information from their neighbours through message passing.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>GNNs learn node representations by iteratively aggregating features from neighbouring nodes — message passing. After k layers, each node's representation incorporates information from its k-hop neighbourhood. Graph Convolutional Network (GCN) uses normalised mean aggregation. Graph Attention Network (GAT) learns attention weights over neighbours. GraphSAGE samples a fixed-size neighbourhood and uses learned aggregators (mean, LSTM, max-pool).</p>
+      <p>For graph-level tasks (graph classification), node representations are pooled into a single graph vector via mean/sum/max pooling or learned pooling (DiffPool). Edge prediction: concatenate node embeddings of candidate pairs and apply a binary classifier. Node classification adds a linear head on top of node embeddings, trained with cross-entropy on labeled nodes (semi-supervised).</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Message passing (general):
+  hₙˡ = UPDATE(hₙˡ⁻¹, AGGREGATE({hₘˡ⁻¹ : m ∈ N(n)}))
+GCN layer:
+  Hˡ = σ(D̃⁻½ Ã D̃⁻½ Hˡ⁻¹ Wˡ)
+  Ã = A + I  (self-loop), D̃ᵢᵢ = Σⱼ Ãᵢⱼ
+GraphSAGE: hˡ_v = σ(W·CONCAT(hˡ⁻¹_v, AGG({hˡ⁻¹_u: u∈N(v)})))
+GAT: αᵢⱼ = softmax(LeakyReLU(aᵀ[Whᵢ||Whⱼ]))
+  hᵢ' = σ(Σⱼ αᵢⱼ Whⱼ)  (attentive aggregation)
+Graph-level: h_G = READOUT({hᵥ : v ∈ G})  (mean/sum/pool)
+Oversmoothing: deep GNNs → all node reps → same value</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># GCN node classification with PyTorch Geometric</span>
+import torch, torch.nn.functional as F
+from torch_geometric.nn import GCNConv, GATConv, global_mean_pool
+
+class GCN(torch.nn.Module):
+    def __init__(self, in_channels, hidden, out_channels):
+        super().__init__()
+        self.conv1 = GCNConv(in_channels, hidden)
+        self.conv2 = GCNConv(hidden, out_channels)
+    def forward(self, x, edge_index):
+        x = F.relu(self.conv1(x, edge_index))
+        x = F.dropout(x, p=0.5, training=self.training)
+        return self.conv2(x, edge_index)
+
+model = GCN(in_channels=data.num_features, hidden=64, out_channels=num_classes)
+opt = torch.optim.Adam(model.parameters(), lr=0.01, weight_decay=5e-4)
+
+for epoch in range(200):
+    model.train(); opt.zero_grad()
+    out = model(data.x, data.edge_index)
+    loss = F.cross_entropy(out[data.train_mask], data.y[data.train_mask])
+    loss.backward(); opt.step()</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#attention">Attention</a><a href="#transformer">Transformer</a></div>
+</section>
+
+<!-- CONTRASTIVE -->
+<section class="algo-section" id="contrastive">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">Contrastive Learning</h2>
+  <p class="algo-tagline">Learn representations by pulling together augmented views of the same sample and pushing apart views of different samples — no labels needed.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Contrastive learning trains an encoder to map augmented views of the same input to nearby points in embedding space, while different inputs are pushed far apart. Given an image, two random augmentations (crop, colour jitter, blur, flip) are the positive pair; other images in the batch are negatives. The NT-Xent loss maximises cosine similarity between positive pairs relative to all negatives.</p>
+      <p>SimCLR uses a projection head (2-layer MLP) on top of the backbone for training; only the backbone is used for downstream tasks. MoCo uses a momentum-updated key encoder and a queue of negatives for larger batch equivalents without requiring large batches. BYOL and SimSiam remove negative pairs entirely, using asymmetric architectures (online + target network) to prevent collapse.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Augmentation: (xᵢ, xⱼ) = (T(x), T'(x))  (positive pair)
+Projection: z = g(f(x))  (f=backbone, g=MLP head)
+NT-Xent loss (SimCLR):
+  L(i,j) = −log exp(sim(zᵢ,zⱼ)/τ) / Σ_{k≠i} exp(sim(zᵢ,zₖ)/τ)
+  sim(u,v) = uᵀv/(||u||·||v||)  (cosine similarity)
+  τ=0.07 (temperature)  →  2N−2 negatives per positive
+MoCo: key encoder θ_k ← m·θ_k + (1−m)·θ_q  (momentum m=0.999)
+BYOL: no negatives; asymmetric: online vs target (stop-grad)
+  L = 2 − 2·(q_θ(zₒ)·zₜ)/(||q_θ(zₒ)||·||zₜ||)
+InfoNCE (CLIP): cross-modal alignment (image↔text)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># CLIP zero-shot image classification</span>
+import torch
+from transformers import CLIPProcessor, CLIPModel
+
+model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32")
+processor = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
+
+texts = ["a photo of a cat", "a photo of a dog", "a satellite image of a city"]
+images = [pil_image1, pil_image2]  <span style="color:#4e5a6e"># PIL images</span>
+
+inputs = processor(text=texts, images=images, return_tensors="pt", padding=True)
+with torch.no_grad():
+    outputs = model(**inputs)
+probs = outputs.logits_per_image.softmax(dim=1)   <span style="color:#4e5a6e"># image-text similarity</span>
+print(probs)  <span style="color:#4e5a6e"># each image's probability over text classes</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#embeddings">Embeddings</a><a href="#bert">BERT</a><a href="unsupervised.html#tsne">t-SNE / UMAP</a></div>
+</section>
+
+<!-- KNOWLEDGE DISTILLATION -->
+<section class="algo-section" id="knowledge-distill">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Knowledge Distillation</h2>
+  <p class="algo-tagline">Train a small student model to match the soft probability outputs of a large teacher — the soft labels carry more information than hard labels.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>A large pretrained teacher model produces "soft" probability distributions over classes at temperature T > 1. These soft probabilities reveal inter-class relationships that hard one-hot labels hide — e.g., a dog image has 0.7 prob dog, 0.2 prob cat, 0.1 prob wolf, revealing visual similarity structure. A smaller student is trained to match both the soft teacher outputs (KL divergence at temperature T) and the true hard labels (CE loss), producing a compact model that punches above its parameter count.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Teacher soft labels: qᵢ = softmax(zᵢ^T / T)  (T>1 softens)
+Student soft pred: pᵢ = softmax(zᵢ^S / T)
+Distillation loss:
+  L_KD = T² · KL(q || p) = T² Σ qᵢ log(qᵢ/pᵢ)
+  (T² compensates for gradient scaling at high T)
+Student hard loss:
+  L_CE = CE(softmax(zᵢ^S), y_hard)
+Total: L = α·L_KD + (1−α)·L_CE
+Feature distillation (intermediate layers):
+  L_feat = ||f_T(x) − g(f_S(x))||²  (g = adaptor)
+DistilBERT: 6-layer student distilled from 12-layer BERT; 97% performance</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Knowledge distillation training loop</span>
+import torch, torch.nn.functional as F
+
+def distillation_loss(student_logits, teacher_logits, labels, T=4.0, alpha=0.7):
+    soft_student = F.log_softmax(student_logits / T, dim=-1)
+    soft_teacher = F.softmax(teacher_logits / T, dim=-1)
+    L_kd = F.kl_div(soft_student, soft_teacher, reduction='batchmean') * (T**2)
+    L_ce = F.cross_entropy(student_logits, labels)
+    return alpha * L_kd + (1 - alpha) * L_ce
+
+teacher.eval()
+for batch in dataloader:
+    x, y = batch
+    with torch.no_grad(): t_logits = teacher(x)
+    s_logits = student(x)
+    loss = distillation_loss(s_logits, t_logits, y, T=4.0, alpha=0.7)
+    opt.zero_grad(); loss.backward(); opt.step()</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#lora">LoRA</a><a href="#bert">BERT</a><a href="#neural-net">MLP</a></div>
+</section>
+
+<!-- LORA -->
+<section class="algo-section" id="lora">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">LoRA — Low-Rank Adaptation</h2>
+  <p class="algo-tagline">Fine-tune only a small low-rank decomposition alongside frozen pretrained weights — 10,000× fewer trainable parameters.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Full fine-tuning of 7B+ parameter models requires enormous GPU memory for gradients and optimiser states. LoRA hypothesises that the weight updates during fine-tuning have low intrinsic rank. Instead of updating W (d×k), inject a parallel branch W + ΔW where ΔW = BA (B is d×r, A is r×k, r ≪ min(d,k)). Only A and B are trained; the original W is frozen. At inference, BA is merged into W — zero additional latency.</p>
+      <p>QLoRA extends this to 4-bit quantised base models (NF4 quantisation), enabling 65B model fine-tuning on a single 48GB GPU. DoRA decomposes weights into magnitude + direction components, adapting both for better expressivity. LoRA is applied to attention query/key/value/output and FFN projection matrices; r=8 to 64, alpha=16 to 128 are typical hyperparameters.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Standard forward: h = Wx  (W ∈ ℝᵈˣᵏ, frozen)
+LoRA:           h = Wx + (BA)x
+  B ∈ ℝᵈˣʳ,  A ∈ ℝʳˣᵏ,  r ≪ min(d,k)
+Init: A ~ N(0, σ²), B = 0  (ΔW starts at 0)
+Scaled output: h = Wx + (α/r)·BAx
+  α = LoRA scaling hyperparameter
+Parameters saved:
+  Full ft: d·k = 4096×4096 = 16M per layer
+  LoRA r=16: 4096×16 + 16×4096 = 131K (99.2% reduction)
+QLoRA: W quantised to NF4 (4-bit), LoRA in float16
+  65B model FP16: ~130GB → QLoRA: ~35GB
+Merge at inference: W' = W + (α/r)·BA (no latency)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># QLoRA fine-tuning with PEFT + bitsandbytes</span>
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+from peft import LoraConfig, get_peft_model, TaskType
+import torch
+
+bnb_config = BitsAndBytesConfig(
+    load_in_4bit=True, bnb_4bit_quant_type='nf4',
+    bnb_4bit_compute_dtype=torch.bfloat16,
+    bnb_4bit_use_double_quant=True
+)
+model = AutoModelForCausalLM.from_pretrained(
+    'meta-llama/Llama-2-7b-hf', quantization_config=bnb_config, device_map='auto'
+)
+lora_config = LoraConfig(
+    task_type=TaskType.CAUSAL_LM, r=16, lora_alpha=32,
+    target_modules=['q_proj','v_proj','k_proj','o_proj'],
+    lora_dropout=0.05, bias='none'
+)
+model = get_peft_model(model, lora_config)
+model.print_trainable_parameters()   <span style="color:#4e5a6e"># e.g. 0.07% of 7B = 4.9M trainable</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#gpt">GPT</a><a href="#bert">BERT</a><a href="#knowledge-distill">Knowledge Distillation</a><a href="#rlhf">RLHF</a></div>
+</section>
+
+<!-- MOE -->
+<section class="algo-section" id="moe">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">Mixture of Experts (MoE)</h2>
+  <p class="algo-tagline">Route each token to only a few specialised sub-networks — exponentially scale model capacity without proportionally scaling compute.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>In a Transformer MoE, the FFN layers are replaced with E expert FFNs. A lightweight gating network (router) selects the top-K experts (typically K=1 or 2) for each token. The final output is a weighted sum of the selected experts' outputs. With 8 experts and K=2, each token uses 2 FFNs but the model has 8× more FFN parameters — activating 2/8 = 25% per token.</p>
+      <p>The key challenge is load balancing: without constraints, the router collapses to always using 1-2 favourite experts, wasting the rest. Auxiliary load-balancing loss penalises routing imbalance. Expert choice routing (instead of token choice) allows experts to pick their top tokens, guaranteeing even utilisation. Mixtral-8×7B and Gemini 1.5 use MoE to achieve 70B+ effective parameter quality at 13B active parameter compute cost.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Router: g(x) = softmax(W_r x)  (E-dim vector)
+Top-K selection: keep K largest values → gates
+  g̃(x) = Top-K(g(x)) → sparse gate vector
+Output: y = Σₖ∈TopK g̃ₖ(x) · FFNₖ(x)
+Load balance loss (auxiliary):
+  L_aux = E Σₑ fₑ · Pₑ   (f=fraction, P=gate probability)
+  encourages uniform expert utilisation
+Expert choice: each expert selects top-k tokens
+  (guarantees each expert gets same #tokens)
+Mixtral-8×7B:
+  8 experts, K=2, 7B params each → 47B total, 13B active
+  Achieved GPT-3.5-level quality at 5× lower inference cost</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#transformer">Transformer</a><a href="#gpt">GPT</a><a href="#lora">LoRA</a></div>
+</section>
+
+<!-- RLHF -->
+<section class="algo-section" id="rlhf">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">RLHF — Reinforcement Learning from Human Feedback</h2>
+  <p class="algo-tagline">Align LLMs with human preferences by training a reward model on human comparisons, then optimising the LLM with PPO.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>RLHF has three stages: (1) Supervised Fine-Tuning (SFT): fine-tune the pretrained LLM on high-quality human demonstration data to get an initial helpful policy. (2) Reward Modelling: collect human preference data (pairs of model outputs with human rankings); train a reward model (RM) to predict which output humans prefer. (3) RL optimisation: use PPO to optimise the SFT policy to maximise RM score, while penalising KL divergence from the SFT model to prevent reward hacking and distribution shift.</p>
+      <p>DPO (Direct Preference Optimisation) eliminates the RL stage: it derives an equivalent objective that directly fine-tunes the LLM on preference pairs without a separate reward model. DPO is simpler, more stable, and increasingly preferred. RLHF + Constitutional AI (Anthropic) adds AI-generated preference labels to scale feedback beyond human labelers.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Stage 1 (SFT): fine-tune π_SFT on demonstrations D
+Stage 2 (Reward Model):
+  r_φ(x,y) = linear head on RM backbone
+  L_RM = −E[log σ(r(x,yₐ) − r(x,yb))]
+  (Bradley-Terry preference model)
+Stage 3 (PPO):
+  L = E[r_φ(x,y) − β·KL(π_θ(y|x)||π_SFT(y|x))]
+  β controls KL penalty (reward hacking prevention)
+DPO (direct, no RM):
+  L_DPO = −E[log σ(β log π_θ(yₐ|x)/π_SFT(yₐ|x)
+                  − β log π_θ(yb|x)/π_SFT(yb|x))]
+RLOO / GRPO (DeepSeek): group relative policy optimisation
+  removes value baseline, uses within-group reward normalisation</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#gpt">GPT</a><a href="#lora">LoRA</a><a href="rl.html#ppo">PPO</a><a href="rl.html#actor-critic">Actor-Critic</a></div>
+</section>
+
+<!-- NORMALIZING FLOWS -->
+<section class="algo-section" id="norm-flows">
+  <div class="badge-row"><span class="cat-badge">Deep Learning</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">Normalizing Flows</h2>
+  <p class="algo-tagline">Chain invertible transformations from a simple base distribution to a complex data distribution — exact likelihood computation and exact sampling.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Normalizing Flows transform a simple base distribution (e.g., N(0,I)) through a sequence of invertible differentiable transformations f₁, f₂, …, fₖ. Because each transformation is invertible, the exact log-likelihood of any data point can be computed via the change-of-variables formula: the sum of log-determinants of Jacobians of each transformation. Unlike VAEs (intractable likelihood, variational bound) and GANs (no likelihood), flows give exact likelihoods.</p>
+      <p>Real-NVP (affine coupling layers) makes the Jacobian triangular — determinant is the product of diagonal elements — efficient to compute. Glow extends with 1×1 invertible convolutions. Autoregressive flows (MAF, IAF) have triangular Jacobians by construction. Neural ODE-based flows (FFJORD) use continuous dynamics but are computationally expensive.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Change of variables:
+  log p_X(x) = log p_Z(f⁻¹(x)) + log|det(∂f⁻¹/∂x)|
+Chained: z = fₖ∘…∘f₁(x)
+  log p(x) = log p_z(z) + Σₖ log|det(∂fₖ⁻¹/∂xₖ)|
+Real-NVP coupling layer (x split into x_A, x_B):
+  y_A = x_A
+  y_B = x_B ⊙ exp(s(x_A)) + t(x_A)
+  Jacobian is triangular → det = exp(Σ s(x_A))
+  Inverse: x_B = (y_B − t(y_A)) ⊙ exp(−s(y_A))
+Normalising flow training:
+  min_θ −E_{x~data}[log p_θ(x)]
+Sampling: sample z~p_z, apply x = f(z) (forward pass)</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#vae">VAE</a><a href="#gan">GAN</a><a href="#diffusion">Diffusion Models</a><a href="stats.html#bayesian-inf">Bayesian Inference</a></div>
+</section>
+
+</main>
+<script>
+function applyTheme(t){const l=t==='light';document.documentElement.classList.toggle('light',l);const el=document.getElementById('themeLabel');if(el)el.textContent=l?'Light mode':'Dark mode';}
+function toggleTheme(){const l=document.documentElement.classList.contains('light');const n=l?'dark':'light';localStorage.setItem('mldi-theme',n);applyTheme(n);}
+applyTheme(localStorage.getItem('mldi-theme')||'dark');
+const sections=document.querySelectorAll('.algo-section');
+const links=document.querySelectorAll('.toc-link');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));const a=document.querySelector(`.toc-link[href="#${e.target.id}"]`);if(a)a.classList.add('active');}});},{threshold:0.1,rootMargin:'-60px 0px -60% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unsupervised Learning — Deep Dive Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0f14;--bg2:#12161d;--bg3:#1a1f28;--bg4:#222836;--border:#2a3141;--text:#e2e8f0;--text2:#8892a4;--text3:#4e5a6e;--page-color:#3ecf7e}
+html.light{--bg:#f4f6f9;--bg2:#ffffff;--bg3:#edf0f5;--bg4:#e2e7ef;--border:#d0d8e8;--text:#1a2030;--text2:#4a5568;--text3:#9aa5b4}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh}
+.sidebar{width:252px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);padding:22px 14px 24px;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.back-link{display:inline-flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);text-decoration:none;padding:6px 8px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);margin-bottom:16px;transition:color .15s}.back-link:hover{color:var(--text2)}
+.sb-title{font-family:'DM Serif Display',serif;font-size:18px;line-height:1.15;color:var(--text);margin-bottom:3px}
+.sb-count{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.toc-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;padding-left:4px}
+.toc-link{display:block;font-size:12px;color:var(--text2);text-decoration:none;padding:5px 8px;border-radius:5px;margin-bottom:1px;transition:background .12s,color .12s;border-left:2px solid transparent}.toc-link:hover,.toc-link.active{background:var(--bg3);color:var(--text);border-left-color:var(--page-color)}
+.sb-divider{height:1px;background:var(--border);margin:12px 0}
+.theme-row{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:auto;padding-top:12px}
+.t-track{position:relative;width:40px;height:22px;background:var(--bg4);border:1px solid var(--border);border-radius:100px;flex-shrink:0}.t-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--text3);transition:transform .2s,background .2s}
+html.light .t-track{background:#dcfce7;border-color:#86efac}html.light .t-thumb{transform:translateX(18px);background:#059669}
+.t-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.main{margin-left:252px;flex:1;padding:44px 44px 80px;min-height:100vh}
+.page-hdr{margin-bottom:40px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.page-hdr h1{font-family:'DM Serif Display',serif;font-size:30px;color:var(--text);margin-bottom:6px}
+.page-hdr p{font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace;line-height:1.6}
+.algo-section{padding:36px 0;border-bottom:1px solid var(--border)}.algo-section:last-child{border-bottom:none}
+.badge-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cat-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:color-mix(in srgb,var(--page-color) 12%,transparent);color:var(--page-color);border:1px solid color-mix(in srgb,var(--page-color) 28%,transparent)}
+.diff-F{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#3ecf7e18;color:#3ecf7e;border:1px solid #3ecf7e33}
+.diff-I{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f5a74218;color:#f5a742;border:1px solid #f5a74233}
+.diff-A{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f0756018;color:#f07560;border:1px solid #f0756033}
+.algo-title{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text);margin-bottom:6px}
+.algo-tagline{font-size:14px;color:var(--text2);font-style:italic;margin-bottom:24px;line-height:1.55}
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.block{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.block.full{grid-column:1/-1}
+.block h3{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.block p,.block li{font-size:13px;line-height:1.75;color:var(--text2)}.block p+p{margin-top:8px}
+.math-pre{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--page-color);border-radius:0 6px 6px 0;padding:11px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.8;white-space:pre;overflow-x:auto;margin-top:10px}
+.code-pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 15px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.75;white-space:pre;overflow-x:auto;margin-top:10px}
+.steps-ol{padding-left:18px;margin-top:6px}.steps-ol li{font-size:13px;line-height:1.7;color:var(--text2);margin-bottom:6px;padding-left:4px}.steps-ol li strong{color:var(--text);font-weight:500}
+.concepts-dl{margin-top:6px}.concepts-dl dt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--page-color);margin-top:10px;margin-bottom:2px}.concepts-dl dt:first-child{margin-top:0}
+.concepts-dl dd{font-size:12.5px;color:var(--text2);line-height:1.6;margin-left:0;padding-left:10px;border-left:2px solid var(--border)}
+.uc-list{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:6px}.uc-list li{font-size:13px;color:var(--text2);line-height:1.6;padding:8px 12px;background:var(--bg3);border-radius:6px;border-left:3px solid var(--page-color)}.uc-list li strong{color:var(--text);display:block;font-size:10.5px;font-family:'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.pitfall-list{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:6px}.pitfall-list li{font-size:12.5px;color:var(--text2);line-height:1.6;padding:7px 12px;border-radius:5px;background:rgba(240,117,96,.06);border-left:3px solid #f07560}.pitfall-list li strong{color:#f07560;font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:2px}
+.see-also{margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}.see-also-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}.see-also a{font-size:11px;font-family:'IBM Plex Mono',monospace;padding:3px 9px;border-radius:100px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);text-decoration:none;transition:color .12s,border-color .12s}.see-also a:hover{color:var(--page-color);border-color:var(--page-color)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:820px){.sidebar{display:none}.main{margin-left:0;padding:24px 16px 40px}.blocks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a href="index.html" class="back-link">← Back to Index</a>
+  <div class="sb-title">Unsupervised<br>Learning</div>
+  <div class="sb-count">10 algorithms</div>
+  <div class="toc-label">Algorithms</div>
+  <a class="toc-link" href="#kmeans">K-Means</a>
+  <a class="toc-link" href="#pca">PCA</a>
+  <a class="toc-link" href="#autoencoder">Autoencoder</a>
+  <a class="toc-link" href="#dbscan">DBSCAN</a>
+  <a class="toc-link" href="#tsne">t-SNE / UMAP</a>
+  <a class="toc-link" href="#gmm">Gaussian Mixture Models</a>
+  <a class="toc-link" href="#hierarchical">Hierarchical Clustering</a>
+  <a class="toc-link" href="#ica">ICA</a>
+  <a class="toc-link" href="#nmf">NMF</a>
+  <a class="toc-link" href="#spectral-clustering">Spectral Clustering</a>
+  <div class="sb-divider"></div>
+  <div class="theme-row" onclick="toggleTheme()">
+    <div class="t-track"><div class="t-thumb"></div></div>
+    <span class="t-lbl" id="themeLabel">Dark mode</span>
+  </div>
+</aside>
+<main class="main">
+<div class="page-hdr">
+  <h1>Unsupervised Learning</h1>
+  <p>10 algorithms · principle · math · steps · key concepts · use cases · code · pitfalls</p>
+</div>
+
+<!-- K-MEANS -->
+<section class="algo-section" id="kmeans">
+  <div class="badge-row"><span class="cat-badge">Unsupervised</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">K-Means Clustering</h2>
+  <p class="algo-tagline">Partition n points into K clusters by alternately assigning points to nearest centroids and recomputing centroids until convergence.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>K-Means minimises the within-cluster sum of squares (WCSS), also called inertia. The algorithm alternates between two steps: E-step (assign each point to its nearest centroid by Euclidean distance) and M-step (recompute each centroid as the mean of all assigned points). This is coordinate descent on the WCSS objective — guaranteed to converge to a local minimum in finite steps.</p>
+      <p>K-Means++ initialisation places centroids sequentially: the first is chosen uniformly at random; each subsequent centroid is chosen with probability proportional to its squared distance from the nearest existing centroid. This spreads centroids out and typically reduces iterations and final inertia by 2-3×.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Objective: argmin_{C} Σₖ Σₓ∈Cₖ ||x − μₖ||²
+E-step: assign xᵢ → argmin_k ||xᵢ − μₖ||²
+M-step: μₖ ← (1/|Cₖ|) Σₓ∈Cₖ x
+Convergence: monotone decrease of WCSS
+K-Means++: P(x chosen as next centroid) ∝ d(x,nearest)²
+Elbow method: plot WCSS vs K → find knee
+Silhouette score: (b−a)/max(a,b)
+  a=mean intra-cluster dist, b=mean nearest-cluster dist
+BIC/AIC for K selection (Gaussian assumption)</div>
+    </div>
+    <div class="block">
+      <h3>Algorithm Steps</h3>
+      <ol class="steps-ol">
+        <li><strong>Scale features:</strong> standardise to unit variance — WCSS treats all dimensions equally.</li>
+        <li><strong>Initialise centroids:</strong> K-Means++ (default in sklearn) for better starting points.</li>
+        <li><strong>E-step:</strong> assign each point to nearest centroid via Euclidean distance.</li>
+        <li><strong>M-step:</strong> recompute each centroid as mean of its cluster.</li>
+        <li><strong>Repeat E+M</strong> until centroid positions change by less than tol (1e-4) or max_iter reached.</li>
+        <li><strong>Repeat n_init times</strong> (default 10) with different initialisations; keep run with lowest inertia.</li>
+        <li><strong>Select K:</strong> elbow plot (WCSS vs K), silhouette score, or domain knowledge.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Inertia / WCSS</dt><dd>Within-cluster sum of squared distances to centroids. Always decreases with K; not useful alone for K selection.</dd>
+        <dt>Elbow Method</dt><dd>Plot inertia vs K; look for the "knee" where marginal reduction in inertia drops sharply.</dd>
+        <dt>Silhouette Score</dt><dd>Ranges −1 to 1. 1=well clustered, 0=on boundary, −1=wrong cluster. Average over all points; maximise over K.</dd>
+        <dt>Mini-Batch K-Means</dt><dd>Uses random mini-batches instead of full dataset per iteration. 3-10× faster on large n; slight quality trade-off.</dd>
+        <dt>Vector Quantisation</dt><dd>K-Means as compression: replace each point with its centroid index. Codebook = K centroids.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Use Cases</h3>
+      <ul class="uc-list">
+        <li><strong>Customer Segmentation</strong>Group customers by RFM (Recency, Frequency, Monetary) or behavioural features. Each cluster maps to a marketing persona.</li>
+        <li><strong>Image Compression</strong>Reduce image to K colours (palette). Each pixel replaced by nearest centroid colour. Standard in GIF/PNG quantisation.</li>
+        <li><strong>Document Clustering</strong>Group news articles or support tickets by TF-IDF embeddings. Each cluster represents a topic or issue type.</li>
+        <li><strong>Anomaly Detection</strong>Compute distance from each point to its assigned centroid. Points far from any centroid are anomalies.</li>
+      </ul>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># K-Means with K selection via silhouette</span>
+from sklearn.cluster import KMeans, MiniBatchKMeans
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import silhouette_score
+import numpy as np
+
+X_scaled = StandardScaler().fit_transform(X)
+
+sil_scores = {}
+for k in range(2, 15):
+    km = KMeans(n_clusters=k, init='k-means++', n_init=10, random_state=42)
+    labels = km.fit_predict(X_scaled)
+    sil_scores[k] = silhouette_score(X_scaled, labels)
+
+best_k = max(sil_scores, key=sil_scores.get)
+print(f"Best K={best_k}, Silhouette={sil_scores[best_k]:.4f}")
+
+km_final = KMeans(n_clusters=best_k, n_init=20, random_state=42)
+labels = km_final.fit_predict(X_scaled)
+print(f"Cluster sizes: {np.bincount(labels)}")</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Assumes spherical clusters of equal size</strong>K-Means fails on elongated, non-convex, or highly imbalanced clusters. Use DBSCAN or GMM instead.</li>
+        <li><strong>Sensitive to outliers</strong>Outliers pull centroids toward them. Use K-Medoids (PAM) or filter outliers first.</li>
+        <li><strong>K must be specified</strong>Neither elbow nor silhouette gives a definitive answer. Always validate clusters with domain knowledge.</li>
+        <li><strong>Euclidean distance only</strong>Not meaningful for categorical or mixed-type data. Use K-Modes for categorical, K-Prototypes for mixed.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#gmm">GMM</a><a href="#dbscan">DBSCAN</a><a href="#hierarchical">Hierarchical</a><a href="#spectral-clustering">Spectral Clustering</a></div>
+</section>
+
+<!-- PCA -->
+<section class="algo-section" id="pca">
+  <div class="badge-row"><span class="cat-badge">Unsupervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">PCA — Principal Component Analysis</h2>
+  <p class="algo-tagline">Rotate the coordinate system to align axes with directions of maximum variance — the first K axes retain the most information.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>PCA finds an orthonormal basis (the principal components) for the feature space such that the variance of the projected data is maximised along each successive direction. PC₁ captures the most variance, PC₂ the most remaining variance orthogonal to PC₁, and so on. Projecting the data onto the top K PCs compresses n-dimensional data into K dimensions with minimum mean squared reconstruction error.</p>
+      <p>Mathematically, PCA computes the eigendecomposition of the empirical covariance matrix, or equivalently the Singular Value Decomposition (SVD) of the centred data matrix X. SVD is preferred numerically: PCA via SVD avoids forming XᵀX explicitly, which is numerically unstable for near-collinear features. Randomised SVD (sklearn default for large data) computes the top K singular vectors without computing the full decomposition.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Centre: X̃ = X − mean(X)
+Covariance: C = (1/n) X̃ᵀX̃  (p×p)
+Eigendecomp: C = VΛVᵀ  (V: eigenvectors)
+SVD: X̃ = UΣVᵀ  (U:n×p, Σ:p×p, V:p×p)
+PCs = V (columns are principal directions)
+PC scores (projection): Z = X̃V_k  (n×k)
+Explained variance ratio: λₖ/Σλᵢ
+Reconstruction: X̃ ≈ Z V_kᵀ
+Reconstruction error: ||X̃ − ZV_kᵀ||²_F = Σᵢ>k λᵢ
+Whitening: Z_white = Z Λ_k^{-½} (unit variance PCs)</div>
+    </div>
+    <div class="block">
+      <h3>Algorithm Steps</h3>
+      <ol class="steps-ol">
+        <li><strong>Centre the data:</strong> subtract column means. Do NOT forget this — PCA without centering is wrong.</li>
+        <li><strong>Scale features</strong> if they have different units (StandardScaler). Without scaling, high-variance features dominate.</li>
+        <li><strong>Compute SVD</strong> of the centred data matrix (or eigendecomposition of covariance matrix).</li>
+        <li><strong>Choose K:</strong> plot cumulative explained variance ratio; select K where ≥85-95% variance is explained; or use the Kaiser criterion (keep components with eigenvalue > 1).</li>
+        <li><strong>Project:</strong> Z = X̃ V_k (n×K score matrix).</li>
+        <li><strong>Interpret components:</strong> loading matrix V_k shows contribution of each original feature to each PC.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Explained Variance Ratio</dt><dd>Fraction of total variance captured by each PC. Sum to 1 across all PCs. Plot as cumulative "scree plot".</dd>
+        <dt>Loadings</dt><dd>Elements of V — the weight of each original feature in each PC. Large absolute loading = strong contribution.</dd>
+        <dt>Scree Plot</dt><dd>Eigenvalue vs component number. "Elbow" suggests K. Kaiser criterion: keep components where λ > 1 (standardised data).</dd>
+        <dt>Kernel PCA</dt><dd>Non-linear extension using kernel trick. Maps data to high-dim feature space, applies PCA there. Captures curved manifolds.</dd>
+        <dt>Incremental PCA</dt><dd>Processes data in mini-batches for datasets too large for RAM. Approximation of full PCA.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Use Cases</h3>
+      <ul class="uc-list">
+        <li><strong>Genomics</strong>Reduce 20,000 gene expression features to 10-50 PCs before clustering or regression. Removes correlated signal and noise.</li>
+        <li><strong>Image Compression (Eigenfaces)</strong>Faces in PCA space: each face = linear combination of "eigenfaces". Reduces 10k pixels to 100 PCs with ~95% variance retained.</li>
+        <li><strong>Collinearity Removal</strong>Before linear regression, project features into orthogonal PCA space to eliminate multicollinearity completely.</li>
+        <li><strong>Visualisation Preprocessing</strong>Reduce to 50 dimensions with PCA before t-SNE/UMAP (recommended for efficiency and removing noisy dimensions).</li>
+      </ul>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># PCA with explained variance selection</span>
+from sklearn.decomposition import PCA
+from sklearn.preprocessing import StandardScaler
+import numpy as np, matplotlib.pyplot as plt
+
+X_scaled = StandardScaler().fit_transform(X)
+
+<span style="color:#4e5a6e"># Fit full PCA to inspect variance</span>
+pca_full = PCA(random_state=42)
+pca_full.fit(X_scaled)
+cumvar = np.cumsum(pca_full.explained_variance_ratio_)
+k = np.argmax(cumvar >= 0.95) + 1
+print(f"K for 95% variance: {k}")
+
+<span style="color:#4e5a6e"># Fit final PCA</span>
+pca = PCA(n_components=k, random_state=42)
+Z = pca.fit_transform(X_scaled)          <span style="color:#4e5a6e"># shape (n, k)</span>
+X_reconstructed = pca.inverse_transform(Z)
+
+print(f"Explained variance: {pca.explained_variance_ratio_.sum():.3f}")
+print(f"Loadings shape: {pca.components_.shape}")  <span style="color:#4e5a6e"># (k, p)</span></div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Forgetting to centre / scale</strong>PCA without centering is mathematically wrong. Without scaling, high-magnitude features dominate the first PC.</li>
+        <li><strong>PCs are not interpretable</strong>Each PC is a linear combination of all original features. Sparse PCA or rotated PCA (Varimax) improves interpretability.</li>
+        <li><strong>Linear only</strong>PCA cannot capture non-linear manifolds. Use Kernel PCA, UMAP, or autoencoders for curved structure.</li>
+        <li><strong>Variance ≠ relevance</strong>High variance does not mean predictive of the target. PCA-reduced features can perform worse than selected original features for supervised tasks.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#tsne">t-SNE / UMAP</a><a href="#ica">ICA</a><a href="#autoencoder">Autoencoder</a><a href="#nmf">NMF</a></div>
+</section>
+
+<!-- AUTOENCODER -->
+<section class="algo-section" id="autoencoder">
+  <div class="badge-row"><span class="cat-badge">Unsupervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Autoencoder</h2>
+  <p class="algo-tagline">Train a neural network to reconstruct its own input through an information bottleneck — the latent code captures essential structure.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>An autoencoder consists of an encoder E that maps input x to a low-dimensional latent code z, and a decoder D that reconstructs x̂ from z. By minimising reconstruction loss ||x − x̂||², the bottleneck forces the latent code to capture the most salient features of the input. Unlike PCA, autoencoders can learn non-linear representations.</p>
+      <p>Variants address specific goals: Denoising AE (DAE) adds noise to input, forces reconstruction of clean data — learns robust features. Sparse AE adds an L1 penalty on activations — encourages sparse, interpretable codes. Contractive AE penalises the Frobenius norm of the encoder Jacobian — local robustness. Variational AE (VAE) imposes a probabilistic prior on the latent space for generation and interpolation.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Encoder: z = E_θ(x) = σ(W_e x + b_e)  (deep: stack layers)
+Decoder: x̂ = D_φ(z) = σ(W_d z + b_d)
+Loss:    L = ||x − x̂||²  (MSE) or BCE (binary inputs)
+Denoising AE: input x̃ = x + ε, reconstruct x
+  L = ||x − D(E(x̃))||²
+Sparse AE: L = ||x − x̂||² + λ||z||₁
+Contractive AE: L = ||x − x̂||² + λ||∂E/∂x||²_F
+VAE:     z ~ N(μ_θ(x), σ²_θ(x))
+  L = E[||x−x̂||²] + KL(N(μ,σ²)||N(0,I))</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Bottleneck Dimension</dt><dd>Dim(z) controls compression. Too small → high reconstruction error; too large → memorises without compression. Choose by reconstruction error vs task performance curve.</dd>
+        <dt>Reconstruction Loss</dt><dd>MSE for continuous inputs; BCE for binary. Lower is not always better — a perfect AE memorises noise.</dd>
+        <dt>Latent Space</dt><dd>In basic AE, latent space has no structure — interpolations may not be meaningful. VAE enforces continuity.</dd>
+        <dt>Anomaly Score</dt><dd>Reconstruction error on test samples. High error → sample differs from training distribution → anomaly.</dd>
+        <dt>Tied Weights</dt><dd>W_d = W_eᵀ — halves parameters, acts as regulariser. Used in shallow autoencoders.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Autoencoder for anomaly detection with PyTorch</span>
+import torch, torch.nn as nn
+
+class AE(nn.Module):
+    def __init__(self, input_dim, latent_dim):
+        super().__init__()
+        self.enc = nn.Sequential(nn.Linear(input_dim,128),nn.ReLU(),
+                                  nn.Linear(128,64),nn.ReLU(),
+                                  nn.Linear(64,latent_dim))
+        self.dec = nn.Sequential(nn.Linear(latent_dim,64),nn.ReLU(),
+                                  nn.Linear(64,128),nn.ReLU(),
+                                  nn.Linear(128,input_dim))
+    def forward(self, x):
+        z = self.enc(x); return self.dec(z), z
+
+model = AE(input_dim=X_train.shape[1], latent_dim=8)
+opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+for epoch in range(100):
+    x = torch.FloatTensor(X_train)
+    x_hat, _ = model(x)
+    loss = nn.MSELoss()(x_hat, x)
+    opt.zero_grad(); loss.backward(); opt.step()
+
+<span style="color:#4e5a6e"># Anomaly score = reconstruction error</span>
+x_test = torch.FloatTensor(X_test)
+with torch.no_grad():
+    x_hat, _ = model(x_test)
+    scores = ((x_test - x_hat)**2).mean(dim=1).numpy()</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Latent space not structured</strong>Interpolating in basic AE latent space may produce unrealistic outputs. Use VAE for a smooth, traversable latent space.</li>
+        <li><strong>Memorisation with large capacity</strong>A deep, wide AE with small bottleneck can still memorise training data. Add noise (DAE) or Jacobian penalty (CAE).</li>
+        <li><strong>Anomaly detection with unfamiliar normal data</strong>AE learns to reconstruct training distribution. If normal data at test time differs from training, false positives increase.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="deep-learning.html#vae">VAE</a><a href="#pca">PCA</a><a href="#nmf">NMF</a></div>
+</section>
+
+<!-- DBSCAN -->
+<section class="algo-section" id="dbscan">
+  <div class="badge-row"><span class="cat-badge">Unsupervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">DBSCAN</h2>
+  <p class="algo-tagline">Clusters are dense regions of space separated by low-density boundaries — no K needed, outliers identified automatically.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>DBSCAN defines clusters as maximal sets of density-reachable points. A core point has at least MinPts neighbours within radius ε. A border point is within ε of a core point but does not itself have enough neighbours. Noise points belong to no cluster. The algorithm expands clusters by following density-reachable connections from core points, naturally handling arbitrary shapes and identifying outliers.</p>
+      <p>HDBSCAN (Hierarchical DBSCAN) extends this by building a cluster hierarchy at all density levels and extracting the most stable clusters. It eliminates the ε parameter (keeping only MinPts), making it significantly more robust to varying density and scale, and is generally preferred over DBSCAN in practice.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">ε-neighbourhood: N_ε(p) = {q ∈ D : dist(p,q) ≤ ε}
+Core point: |N_ε(p)| ≥ MinPts
+Border point: p ∈ N_ε(q) for some core q, |N_ε(p)| < MinPts
+Noise: neither core nor border → label = −1
+Density-reachable: p reachable from q if ∃ chain
+  q=p₀,p₁,…,pₙ=p where pᵢ∈N_ε(pᵢ₋₁), pᵢ₋₁ core
+Cluster: maximal set of density-connected points
+Time complexity: O(n log n) with spatial index
+HDBSCAN: core distance + mutual reachability distance
+  → minimum spanning tree → cluster hierarchy</div>
+    </div>
+    <div class="block">
+      <h3>Algorithm Steps (DBSCAN)</h3>
+      <ol class="steps-ol">
+        <li><strong>Choose ε:</strong> plot k-distance graph (distance to MinPts-th nearest neighbour for each point, sorted). The "knee" suggests ε.</li>
+        <li><strong>Choose MinPts:</strong> rule of thumb: 2×d (where d = number of dimensions). Minimum 3.</li>
+        <li><strong>Label each point</strong> as core, border, or noise.</li>
+        <li><strong>Expand clusters</strong> from unlabelled core points by recursively adding density-reachable points.</li>
+        <li><strong>Assign border points</strong> to the cluster of the core point that discovered them.</li>
+        <li><strong>Evaluate:</strong> silhouette score (excluding noise); Davies-Bouldin index.</li>
+      </ol>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>ε (epsilon)</dt><dd>Neighbourhood radius. Too small → many noise points and fragmented clusters. Too large → clusters merge.</dd>
+        <dt>MinPts</dt><dd>Minimum points for core status. Controls density threshold. Higher → fewer, denser clusters; more noise points.</dd>
+        <dt>k-distance Graph</dt><dd>Plot sorted distances to k-th nearest neighbour. Knee = suggested ε for k = MinPts.</dd>
+        <dt>HDBSCAN Stability</dt><dd>HDBSCAN extracts clusters that persist over a range of densities. More robust than DBSCAN for varying cluster densities.</dd>
+        <dt>Noise Label (−1)</dt><dd>Points with insufficient density. Can be anomalies (useful for outlier detection) or bridge points between clusters.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># HDBSCAN (preferred over DBSCAN)</span>
+import hdbscan
+from sklearn.preprocessing import StandardScaler
+import numpy as np
+
+X_scaled = StandardScaler().fit_transform(X)
+
+clusterer = hdbscan.HDBSCAN(min_cluster_size=50,    <span style="color:#4e5a6e"># smallest cluster allowed</span>
+                              min_samples=10,          <span style="color:#4e5a6e"># core point threshold</span>
+                              cluster_selection_epsilon=0.0,
+                              metric='euclidean')
+labels = clusterer.fit_predict(X_scaled)
+
+n_clusters = len(set(labels)) - (1 if -1 in labels else 0)
+n_noise = np.sum(labels == -1)
+print(f"Clusters: {n_clusters}, Noise points: {n_noise} ({n_noise/len(labels):.1%})")
+print(f"Cluster sizes: {np.bincount(labels[labels >= 0])}")
+
+<span style="color:#4e5a6e"># DBSCAN (sklearn, when ε is known)</span>
+<span style="color:#4e5a6e"># from sklearn.cluster import DBSCAN</span>
+<span style="color:#4e5a6e"># labels = DBSCAN(eps=0.3, min_samples=10).fit_predict(X_scaled)</span></div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Varying density clusters</strong>DBSCAN uses a single ε for all clusters. If clusters have different densities, one ε cannot work for all. Use HDBSCAN instead.</li>
+        <li><strong>High dimensionality</strong>Euclidean distance becomes meaningless above ~20 dimensions (all distances converge). Apply PCA first, or use cosine distance.</li>
+        <li><strong>ε is sensitive</strong>Small changes in ε can dramatically change cluster count. Always use k-distance plot to calibrate; prefer HDBSCAN.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#kmeans">K-Means</a><a href="#hierarchical">Hierarchical Clustering</a><a href="#gmm">GMM</a></div>
+</section>
+
+<!-- t-SNE / UMAP -->
+<section class="algo-section" id="tsne">
+  <div class="badge-row"><span class="cat-badge">Unsupervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">t-SNE / UMAP</h2>
+  <p class="algo-tagline">Map high-dimensional data to 2D/3D while preserving local neighbourhood structure — for visualisation only, not downstream tasks.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p><strong>t-SNE:</strong> converts pairwise distances to probabilities using a Gaussian kernel in high-dim space (with perplexity controlling effective neighbourhood size) and a Student t-distribution in 2D space (heavy tails prevent crowding). The embedding minimises the KL divergence between the two probability distributions via gradient descent. The t-distribution in 2D allows dissimilar points to be placed far apart while similar points cluster together.</p>
+      <p><strong>UMAP</strong> is based on Riemannian geometry and algebraic topology. It constructs a fuzzy topological representation of the data and finds a low-dimensional embedding that preserves this structure. UMAP is 5-10× faster than t-SNE, scales to millions of points, better preserves global structure, and supports out-of-sample projection (transform new points). UMAP is generally preferred in modern practice.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">t-SNE high-dim similarity:
+  pⱼ|ᵢ = exp(−||xᵢ−xⱼ||²/2σᵢ²) / Σₖ≠ᵢ exp(−||xᵢ−xₖ||²/2σᵢ²)
+  pᵢⱼ = (pⱼ|ᵢ + pᵢ|ⱼ)/2n  (symmetrised)
+t-SNE low-dim similarity (Student t, ν=1):
+  qᵢⱼ ∝ (1 + ||yᵢ−yⱼ||²)⁻¹
+Objective: KL(P||Q) = Σᵢⱼ pᵢⱼ log(pᵢⱼ/qᵢⱼ)
+Perplexity = 2^{H(Pᵢ)},  H = Shannon entropy
+  σᵢ chosen so each Pᵢ has target perplexity
+UMAP: fuzzy simplicial sets, cross-entropy loss
+  L = Σ [p log(p/q) + (1−p)log((1−p)/(1−q))]</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Perplexity (t-SNE)</dt><dd>Effective number of local neighbours. Range 5-50. Low perplexity → focus on fine local structure; high → more global. Try multiple values.</dd>
+        <dt>n_neighbors (UMAP)</dt><dd>Size of local neighbourhood. Low (5-15) → fine structure; high (50-200) → global structure. Analogous to perplexity.</dd>
+        <dt>min_dist (UMAP)</dt><dd>Minimum distance between points in the embedding. Low → tighter clusters; high → more spread-out, uniform layout.</dd>
+        <dt>Non-determinism</dt><dd>Both t-SNE and UMAP are stochastic (gradient descent on random init). Set random_state for reproducibility. Different runs give different layouts.</dd>
+        <dt>No Inversion</dt><dd>t-SNE has no out-of-sample transform. UMAP does (umap.transform(X_new)). Use UMAP when new points need to be embedded.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># UMAP for embedding (preferred over t-SNE)</span>
+import umap
+from sklearn.preprocessing import StandardScaler
+import matplotlib.pyplot as plt
+
+X_scaled = StandardScaler().fit_transform(X)
+
+<span style="color:#4e5a6e"># PCA first for efficiency (recommended for d > 50)</span>
+from sklearn.decomposition import PCA
+X_pca = PCA(n_components=50, random_state=42).fit_transform(X_scaled)
+
+reducer = umap.UMAP(n_neighbors=30, min_dist=0.1,
+                     n_components=2, metric='euclidean',
+                     random_state=42)
+embedding = reducer.fit_transform(X_pca)   <span style="color:#4e5a6e"># shape (n, 2)</span>
+
+plt.scatter(embedding[:,0], embedding[:,1], c=labels, s=2, cmap='tab10')
+plt.title('UMAP projection'); plt.colorbar(); plt.show()
+
+<span style="color:#4e5a6e"># t-SNE (sklearn)</span>
+<span style="color:#4e5a6e"># from sklearn.manifold import TSNE</span>
+<span style="color:#4e5a6e"># embedding = TSNE(n_components=2, perplexity=30, random_state=42).fit_transform(X_pca)</span></div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Only for visualisation</strong>t-SNE/UMAP embeddings are not suitable as features for downstream models — distances and cluster sizes are distorted, especially in t-SNE.</li>
+        <li><strong>Cluster sizes and distances are misleading in t-SNE</strong>Large clusters in 2D do not mean large clusters in high-dim. Inter-cluster distances are not preserved. UMAP is more reliable for global structure.</li>
+        <li><strong>Different runs, different pictures</strong>Always set random_state; report hyperparameters (perplexity or n_neighbors, min_dist) when publishing plots.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#pca">PCA</a><a href="#spectral-clustering">Spectral Clustering</a><a href="deep-learning.html#contrastive">Contrastive Learning</a></div>
+</section>
+
+<!-- GMM -->
+<section class="algo-section" id="gmm">
+  <div class="badge-row"><span class="cat-badge">Unsupervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Gaussian Mixture Models (GMM)</h2>
+  <p class="algo-tagline">Model data as a superposition of K Gaussian distributions — soft assignments via posterior probabilities.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>GMM is a probabilistic generative model: it assumes data is drawn from a mixture of K multivariate Gaussian distributions, each with its own mean μₖ, covariance Σₖ, and mixing weight πₖ. Unlike K-Means (hard assignments), GMM gives each point a probability of belonging to each cluster — soft assignments. This allows overlapping clusters and captures uncertainty at cluster boundaries.</p>
+      <p>The Expectation-Maximisation (EM) algorithm fits GMMs. E-step: compute posterior probabilities r_{ik} = P(cluster k | xᵢ). M-step: update parameters (means, covariances, weights) using the soft assignments. EM monotonically increases the log-likelihood and converges to a local maximum. Model selection: use BIC or AIC to choose K.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Generative model: p(x) = Σₖ πₖ N(x; μₖ, Σₖ)
+  πₖ ≥ 0, Σₖ πₖ = 1 (mixing weights)
+EM Algorithm:
+E-step: r_{ik} = πₖN(xᵢ;μₖ,Σₖ) / Σⱼ πⱼN(xᵢ;μⱼ,Σⱼ)
+M-step: Nₖ = Σᵢ r_{ik}
+  μₖ = (1/Nₖ) Σᵢ r_{ik} xᵢ
+  Σₖ = (1/Nₖ) Σᵢ r_{ik}(xᵢ−μₖ)(xᵢ−μₖ)ᵀ
+  πₖ = Nₖ/n
+Log-likelihood: Σᵢ log Σₖ πₖN(xᵢ;μₖ,Σₖ)
+Covariance types: full, tied, diagonal, spherical
+BIC: −2 log L + p log n  (lower = better)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># GMM with BIC-based K selection</span>
+from sklearn.mixture import GaussianMixture
+from sklearn.preprocessing import StandardScaler
+import numpy as np
+
+X_scaled = StandardScaler().fit_transform(X)
+
+bic_scores = []
+k_range = range(1, 15)
+for k in k_range:
+    gm = GaussianMixture(n_components=k, covariance_type='full',
+                          n_init=5, random_state=42)
+    gm.fit(X_scaled)
+    bic_scores.append(gm.bic(X_scaled))
+
+best_k = k_range[np.argmin(bic_scores)]
+gm_final = GaussianMixture(n_components=best_k, covariance_type='full',
+                             n_init=10, random_state=42)
+gm_final.fit(X_scaled)
+
+labels = gm_final.predict(X_scaled)               <span style="color:#4e5a6e"># hard assignments</span>
+probs  = gm_final.predict_proba(X_scaled)          <span style="color:#4e5a6e"># soft assignments</span>
+scores = gm_final.score_samples(X_scaled)          <span style="color:#4e5a6e"># log-likelihood (anomaly score)</span>
+print(f"Best K={best_k}, BIC={min(bic_scores):.1f}")</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Singular covariance matrices</strong>If a cluster has fewer points than dimensions, its covariance is singular. Use diagonal or spherical covariance, or add regularisation (reg_covar).</li>
+        <li><strong>EM converges to local maxima</strong>Use n_init>5 and compare log-likelihoods. Initialise with K-Means for faster convergence.</li>
+        <li><strong>Assumes Gaussian clusters</strong>Heavy-tailed, skewed, or multimodal clusters within a group are poorly modelled. Consider non-parametric alternatives.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#kmeans">K-Means</a><a href="#dbscan">DBSCAN</a><a href="stats.html#bayesian-inf">Bayesian Inference</a></div>
+</section>
+
+<!-- HIERARCHICAL -->
+<section class="algo-section" id="hierarchical">
+  <div class="badge-row"><span class="cat-badge">Unsupervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Hierarchical Clustering</h2>
+  <p class="algo-tagline">Build a full dendrogram of nested cluster merges — cut at any height to get K clusters without rerunning the algorithm.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Agglomerative hierarchical clustering starts with each point as its own cluster and iteratively merges the two closest clusters according to a linkage criterion. The result is a binary tree (dendrogram) where the height of each merge represents the distance at which two clusters joined. Cutting the dendrogram at height h gives clusters that were all within distance h of each other.</p>
+      <p>Linkage choice fundamentally affects cluster shape. Single linkage merges the closest pair of points from each cluster — creates elongated chains. Complete linkage merges by the farthest pair — creates compact, roughly spherical clusters. Average linkage balances both. Ward's linkage minimises total within-cluster variance at each merge — generally best for compact clusters.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Single linkage:   d(A,B) = min_{a∈A,b∈B} d(a,b)
+Complete linkage: d(A,B) = max_{a∈A,b∈B} d(a,b)
+Average linkage:  d(A,B) = (1/|A||B|) Σ_{a,b} d(a,b)
+Ward's linkage:   ΔVariance = |A||B|/(|A|+|B|) ||μ_A−μ_B||²
+  (merges cluster pair with smallest increase in total WCSS)
+Algorithm: O(n² log n) with priority queue
+Dendrogram cut: at height h → K clusters s.t.
+  all within-cluster distances ≤ h
+Cophenetic correlation: quality of dendrogram fit
+  to original distance matrix (higher = better)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Hierarchical clustering with dendrogram</span>
+from sklearn.cluster import AgglomerativeClustering
+from scipy.cluster.hierarchy import dendrogram, linkage, fcluster
+from sklearn.preprocessing import StandardScaler
+import matplotlib.pyplot as plt
+import numpy as np
+
+X_scaled = StandardScaler().fit_transform(X)
+
+<span style="color:#4e5a6e"># Build full linkage tree (scipy) for dendrogram</span>
+Z = linkage(X_scaled, method='ward', metric='euclidean')
+
+plt.figure(figsize=(12, 4))
+dendrogram(Z, truncate_mode='lastp', p=30,
+           leaf_rotation=90, show_contracted=True)
+plt.title('Ward Dendrogram'); plt.show()
+
+<span style="color:#4e5a6e"># Cut tree at K=5 clusters</span>
+labels = fcluster(Z, t=5, criterion='maxclust')
+print(f"Cluster sizes: {np.bincount(labels)}")
+
+<span style="color:#4e5a6e"># Sklearn for large n (no dendrogram)</span>
+agg = AgglomerativeClustering(n_clusters=5, linkage='ward')
+labels = agg.fit_predict(X_scaled)</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#kmeans">K-Means</a><a href="#dbscan">DBSCAN</a><a href="#spectral-clustering">Spectral Clustering</a></div>
+</section>
+
+<!-- ICA -->
+<section class="algo-section" id="ica">
+  <div class="badge-row"><span class="cat-badge">Unsupervised</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">ICA — Independent Component Analysis</h2>
+  <p class="algo-tagline">Recover statistically independent source signals from their linear mixtures by maximising non-Gaussianity.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>ICA solves the Blind Source Separation (BSS) problem: given observed mixtures X = AS where A is an unknown mixing matrix and S are independent source signals, recover S = WX (W = A⁻¹). The key insight is the Central Limit Theorem: a mixture of independent non-Gaussian sources is more Gaussian than the sources themselves. Therefore, finding components that are maximally non-Gaussian recovers the original independent sources.</p>
+      <p>FastICA alternates between: (1) a fixed-point update that maximises a measure of non-Gaussianity (kurtosis or negentropy) and (2) a Gram-Schmidt orthogonalisation to ensure components remain independent. Unlike PCA (which finds orthogonal directions of maximum variance), ICA finds statistically independent directions regardless of orthogonality.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Model: x = As  (A: unknown n×n mixing matrix)
+Goal: W = A⁻¹ such that s = Wx are independent
+Non-Gaussianity measures:
+  Kurtosis: kurt(y) = E[y⁴] − 3 (0 for Gaussian)
+  Negentropy: J(y) ≈ [E[g(y)] − E[g(υ)]]²
+    g(u) = tanh(u) or g(u) = u·exp(−u²/2)
+FastICA update (one component):
+  w ← E[xg(wᵀx)] − E[g'(wᵀx)]w
+  w ← w/||w||
+Whitening (preprocessing):
+  X_white = Λ^{-½} Vᵀ X  (unit variance, decorrelated)
+  Then W operates in whitened space</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># ICA for signal separation</span>
+from sklearn.decomposition import FastICA
+from sklearn.preprocessing import StandardScaler
+import numpy as np
+
+X_scaled = StandardScaler().fit_transform(X)
+
+ica = FastICA(n_components=10, algorithm='parallel',
+              fun='logcosh',  <span style="color:#4e5a6e"># non-Gaussianity measure</span>
+              max_iter=500, tol=1e-4, random_state=42)
+S = ica.fit_transform(X_scaled)    <span style="color:#4e5a6e"># recovered sources, shape (n, n_components)</span>
+A = ica.mixing_                     <span style="color:#4e5a6e"># estimated mixing matrix</span>
+
+<span style="color:#4e5a6e"># Reconstruct: X ≈ S @ A.T + mean</span>
+X_reconstructed = ica.inverse_transform(S)
+print(f"Sources shape: {S.shape}")
+print(f"Mixing matrix: {A.shape}")</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>Cannot recover Gaussian sources</strong>If the true sources are Gaussian, all rotations of the whitened data are equally valid — ICA cannot identify the unique solution.</li>
+        <li><strong>Sign and order are arbitrary</strong>ICA can only recover sources up to sign flip and permutation. Sign must be fixed by domain knowledge post-hoc.</li>
+        <li><strong>n_components must equal or be less than true sources</strong>With more components than sources, ICA finds spurious components. Use domain knowledge or AIC/BIC to choose n_components.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#pca">PCA</a><a href="#nmf">NMF</a></div>
+</section>
+
+<!-- NMF -->
+<section class="algo-section" id="nmf">
+  <div class="badge-row"><span class="cat-badge">Unsupervised</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">NMF — Non-negative Matrix Factorisation</h2>
+  <p class="algo-tagline">Decompose a non-negative matrix into non-negative components — additive parts-based representation with no subtractive mixing.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>NMF factorises a non-negative data matrix X ≈ WH where W (n×k) and H (k×d) are both constrained to be non-negative. The non-negativity constraint forces a parts-based, additive representation: each data point is a non-negative linear combination of the k components (columns of W), and each component is a non-negative combination of features (rows of H). Unlike PCA, components cannot cancel each other out.</p>
+      <p>For document modelling, X is the term-document matrix, columns of W are topic distributions over documents, and rows of H are word distributions per topic — similar to LDA (Latent Dirichlet Allocation) but deterministic. For image data, H rows are "parts" (edge, eye, nose patterns) and W gives mixture weights per image.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Objective: min_{W,H ≥ 0} ||X − WH||²_F
+  or KL divergence: Σ[xᵢⱼ log(xᵢⱼ/(WH)ᵢⱼ) − xᵢⱼ + (WH)ᵢⱼ]
+Multiplicative update (Lee & Seung):
+  H ← H ⊙ (WᵀX) / (WᵀWH + ε)
+  W ← W ⊙ (XHᵀ) / (WHHᵀ + ε)
+Projected gradient / ADMM for better convergence
+Regularised NMF:
+  min ||X−WH||² + α||W||₁ + β||H||₁
+  (sparse components)
+Reconstruction: X ≈ WH  (approximation, not exact)
+Note: no unique solution — scale/permutation ambiguity</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># NMF for topic modelling on TF-IDF</span>
+from sklearn.decomposition import NMF
+from sklearn.feature_extraction.text import TfidfVectorizer
+import numpy as np
+
+<span style="color:#4e5a6e"># Build TF-IDF matrix</span>
+tfidf = TfidfVectorizer(max_features=5000, stop_words='english')
+X_tfidf = tfidf.fit_transform(documents)  <span style="color:#4e5a6e"># sparse, non-negative</span>
+vocab = tfidf.get_feature_names_out()
+
+<span style="color:#4e5a6e"># Fit NMF</span>
+nmf = NMF(n_components=10, init='nndsvda',  <span style="color:#4e5a6e"># better init than random</span>
+          beta_loss='frobenius', solver='cd',
+          alpha_W=0.1, l1_ratio=0.5, random_state=42)
+W = nmf.fit_transform(X_tfidf)   <span style="color:#4e5a6e"># doc-topic matrix (n, k)</span>
+H = nmf.components_              <span style="color:#4e5a6e"># topic-word matrix (k, p)</span>
+
+<span style="color:#4e5a6e"># Top words per topic</span>
+for i, topic in enumerate(H):
+    top_words = vocab[np.argsort(topic)[-10:][::-1]]
+    print(f"Topic {i}: {' '.join(top_words)}")</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#pca">PCA</a><a href="#ica">ICA</a><a href="#autoencoder">Autoencoder</a></div>
+</section>
+
+<!-- SPECTRAL CLUSTERING -->
+<section class="algo-section" id="spectral-clustering">
+  <div class="badge-row"><span class="cat-badge">Unsupervised</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">Spectral Clustering</h2>
+  <p class="algo-tagline">Embed data via graph Laplacian eigenvectors, then cluster in the embedding — handles non-convex shapes K-Means cannot.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Spectral clustering treats the clustering problem as graph partitioning. Construct a similarity graph G where nodes are data points and edge weights reflect similarity (Gaussian kernel or k-NN connectivity). The graph Laplacian L = D − W (D: degree matrix, W: adjacency weights) encodes the graph's topology. Its smallest eigenvectors form a low-dimensional embedding where well-connected clusters become linearly separable — apply k-means in the eigenspace.</p>
+      <p>The key insight: the first non-trivial eigenvectors of the Laplacian indicate which nodes belong to the same densely connected component. If k eigenvectors are used, the algorithm can find k clusters of arbitrary shape. This allows spectral clustering to find concentric rings, interleaved crescents, or other complex topologies that defeat K-Means.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Similarity: W_{ij} = exp(−||xᵢ−xⱼ||²/2σ²)  (RBF kernel)
+           or W_{ij} = 1 if j ∈ kNN(i)  (k-NN graph)
+Degree matrix: D_{ii} = Σⱼ W_{ij}
+Unnormalised Laplacian: L = D − W
+Normalised Laplacian: L_sym = D^{-½}LD^{-½} = I − D^{-½}WD^{-½}
+Eigendecomposition: L v = λ v
+Embedding: U = [v₁, v₂, …, vₖ]  (k smallest eigenvectors)
+  (skip v₁ = constant for connected graphs)
+Final step: k-means on rows of U
+Cheeger's inequality: λ₂ related to min graph cut cost</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Spectral clustering on non-convex shapes</span>
+from sklearn.cluster import SpectralClustering
+from sklearn.datasets import make_circles, make_moons
+from sklearn.preprocessing import StandardScaler
+
+X, y_true = make_circles(n_samples=300, noise=0.05, factor=0.5, random_state=42)
+X_scaled = StandardScaler().fit_transform(X)
+
+sc = SpectralClustering(
+    n_clusters=2,
+    affinity='rbf',          <span style="color:#4e5a6e"># RBF kernel similarity</span>
+    gamma=10.0,              <span style="color:#4e5a6e"># 1/(2σ²) — tune for your data scale</span>
+    assign_labels='kmeans',  <span style="color:#4e5a6e"># or 'discretize' for non-spherical eigenspace</span>
+    n_init=10,
+    random_state=42
+)
+labels = sc.fit_predict(X_scaled)
+
+<span style="color:#4e5a6e"># For large n: use precomputed k-NN sparse graph</span>
+from sklearn.neighbors import kneighbors_graph
+A = kneighbors_graph(X_scaled, n_neighbors=10, mode='connectivity')
+sc2 = SpectralClustering(n_clusters=2, affinity='precomputed')
+labels2 = sc2.fit_predict(A.toarray())</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls &amp; Gotchas</h3>
+      <ul class="pitfall-list">
+        <li><strong>O(n³) eigendecomposition</strong>Standard spectral clustering is cubic in n. For large datasets use Nyström approximation, sparse graph, or UMAP + k-means as an approximation.</li>
+        <li><strong>Sensitivity to similarity graph construction</strong>The choice of kernel (RBF vs k-NN) and its parameters (σ, k) greatly affects results. RBF σ must be tuned carefully — too small/large gives disconnected/fully-connected graph.</li>
+        <li><strong>Not trivially out-of-sample</strong>Cannot predict cluster for a new point without recomputing the eigenvectors. Use Nyström extension or a surrogate classifier trained on the cluster labels.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#kmeans">K-Means</a><a href="#dbscan">DBSCAN</a><a href="#tsne">t-SNE / UMAP</a></div>
+</section>
+
+</main>
+<script>
+function applyTheme(t){const l=t==='light';document.documentElement.classList.toggle('light',l);const el=document.getElementById('themeLabel');if(el)el.textContent=l?'Light mode':'Dark mode';}
+function toggleTheme(){const l=document.documentElement.classList.contains('light');const n=l?'dark':'light';localStorage.setItem('mldi-theme',n);applyTheme(n);}
+applyTheme(localStorage.getItem('mldi-theme')||'dark');
+const sections=document.querySelectorAll('.algo-section');
+const links=document.querySelectorAll('.toc-link');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));const a=document.querySelector(`.toc-link[href="#${e.target.id}"]`);if(a)a.classList.add('active');}});},{threshold:0.15,rootMargin:'-60px 0px -55% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

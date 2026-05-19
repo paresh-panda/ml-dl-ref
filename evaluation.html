@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluation & Regularisation — Deep Dive Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0f14;--bg2:#12161d;--bg3:#1a1f28;--bg4:#222836;--border:#2a3141;--text:#e2e8f0;--text2:#8892a4;--text3:#4e5a6e;--page-color:#f5a742}
+html.light{--bg:#f4f6f9;--bg2:#ffffff;--bg3:#edf0f5;--bg4:#e2e7ef;--border:#d0d8e8;--text:#1a2030;--text2:#4a5568;--text3:#9aa5b4}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh}
+.sidebar{width:252px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);padding:22px 14px 24px;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.back-link{display:inline-flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);text-decoration:none;padding:6px 8px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);margin-bottom:16px;transition:color .15s}.back-link:hover{color:var(--text2)}
+.sb-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--text);margin-bottom:3px}
+.sb-count{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.toc-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;padding-left:4px}
+.toc-link{display:block;font-size:12px;color:var(--text2);text-decoration:none;padding:5px 8px;border-radius:5px;margin-bottom:1px;transition:background .12s,color .12s;border-left:2px solid transparent}.toc-link:hover,.toc-link.active{background:var(--bg3);color:var(--text);border-left-color:var(--page-color)}
+.sb-divider{height:1px;background:var(--border);margin:12px 0}
+.theme-row{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:auto;padding-top:12px}
+.t-track{position:relative;width:40px;height:22px;background:var(--bg4);border:1px solid var(--border);border-radius:100px;flex-shrink:0}.t-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--text3);transition:transform .2s,background .2s}
+html.light .t-track{background:#fef9c3;border-color:#fde047}html.light .t-thumb{transform:translateX(18px);background:#d97706}
+.t-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.main{margin-left:252px;flex:1;padding:44px 44px 80px}
+.page-hdr{margin-bottom:40px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.page-hdr h1{font-family:'DM Serif Display',serif;font-size:30px;color:var(--text);margin-bottom:6px}
+.page-hdr p{font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.algo-section{padding:36px 0;border-bottom:1px solid var(--border)}.algo-section:last-child{border-bottom:none}
+.badge-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cat-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:color-mix(in srgb,var(--page-color) 12%,transparent);color:var(--page-color);border:1px solid color-mix(in srgb,var(--page-color) 28%,transparent)}
+.diff-F{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#3ecf7e18;color:#3ecf7e;border:1px solid #3ecf7e33}
+.diff-I{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f5a74218;color:#f5a742;border:1px solid #f5a74233}
+.diff-A{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f0756018;color:#f07560;border:1px solid #f0756033}
+.algo-title{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text);margin-bottom:6px}
+.algo-tagline{font-size:14px;color:var(--text2);font-style:italic;margin-bottom:24px;line-height:1.55}
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.block{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.block.full{grid-column:1/-1}
+.block h3{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.block p{font-size:13px;line-height:1.75;color:var(--text2)}.block p+p{margin-top:8px}
+.math-pre{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--page-color);border-radius:0 6px 6px 0;padding:11px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.8;white-space:pre;overflow-x:auto;margin-top:10px}
+.code-pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 15px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.75;white-space:pre;overflow-x:auto;margin-top:10px}
+.concepts-dl{margin-top:6px}.concepts-dl dt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--page-color);margin-top:10px;margin-bottom:2px}.concepts-dl dt:first-child{margin-top:0}
+.concepts-dl dd{font-size:12.5px;color:var(--text2);line-height:1.6;padding-left:10px;border-left:2px solid var(--border)}
+.pitfall-list{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:6px}.pitfall-list li{font-size:12.5px;color:var(--text2);line-height:1.6;padding:7px 12px;border-radius:5px;background:rgba(240,117,96,.06);border-left:3px solid #f07560}.pitfall-list li strong{color:#f07560;font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;display:block;margin-bottom:2px}
+.see-also{margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}.see-also-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}.see-also a{font-size:11px;font-family:'IBM Plex Mono',monospace;padding:3px 9px;border-radius:100px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);text-decoration:none;transition:color .12s,border-color .12s}.see-also a:hover{color:var(--page-color);border-color:var(--page-color)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:820px){.sidebar{display:none}.main{margin-left:0;padding:24px 16px 40px}.blocks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a href="index.html" class="back-link">← Back to Index</a>
+  <div class="sb-title">Eval &amp; Regularisation</div>
+  <div class="sb-count">6 topics</div>
+  <div class="toc-label">Topics</div>
+  <a class="toc-link" href="#bias-variance">Bias-Variance Tradeoff</a>
+  <a class="toc-link" href="#cross-validation">Cross-Validation</a>
+  <a class="toc-link" href="#precision-recall">Precision / Recall / F1</a>
+  <a class="toc-link" href="#roc-auc">ROC-AUC</a>
+  <a class="toc-link" href="#regularization">L1 &amp; L2 Regularisation</a>
+  <a class="toc-link" href="#class-imbalance">Class Imbalance</a>
+  <div class="sb-divider"></div>
+  <div class="theme-row" onclick="toggleTheme()">
+    <div class="t-track"><div class="t-thumb"></div></div>
+    <span class="t-lbl" id="themeLabel">Dark mode</span>
+  </div>
+</aside>
+<main class="main">
+<div class="page-hdr">
+  <h1>Evaluation &amp; Regularisation</h1>
+  <p>6 topics · principle · math · key concepts · code · pitfalls</p>
+</div>
+
+<section class="algo-section" id="bias-variance">
+  <div class="badge-row"><span class="cat-badge">Eval &amp; Reg</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Bias-Variance Tradeoff</h2>
+  <p class="algo-tagline">The expected error decomposes into bias (wrong assumptions) + variance (sensitivity to data) + irreducible noise.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p><strong>Bias</strong> is error from wrong model assumptions — a linear model on non-linear data has high bias regardless of data size. <strong>Variance</strong> is error from sensitivity to training data — a deep tree memorises noise and changes dramatically with different training samples. Irreducible noise (ε) is inherent in the data generation process.</p>
+      <p>The tradeoff: reducing bias (more complex model) increases variance and vice versa. Regularisation, ensemble methods, and good feature engineering move models toward the sweet spot. Bagging (Random Forest) reduces variance without touching bias. Boosting reduces both. Regularisation (Ridge, Dropout) reduces variance at the cost of a small bias increase.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Expected MSE = Bias² + Variance + σ²_ε
+Bias:     E[ŷ] − y*   (mean prediction minus true)
+Variance: E[(ŷ − E[ŷ])²]  (spread of predictions)
+Noise:    σ²_ε (irreducible)
+High bias symptoms:
+  training error ≈ test error (both high)
+  model too simple; underfitting
+High variance symptoms:
+  training error << test error (generalisation gap)
+  model too complex; overfitting
+Double descent: as model capacity → ∞,
+  test error can decrease again (deep nets, interp. threshold)</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Underfitting</dt><dd>High bias. Train and val loss both high and similar. Fix: increase model capacity, add features, reduce regularisation.</dd>
+        <dt>Overfitting</dt><dd>High variance. Train loss low, val loss high. Fix: more data, regularisation (L1/L2, dropout), early stopping, simpler model.</dd>
+        <dt>Learning Curve</dt><dd>Plot train/val error vs training set size. High bias: both curves plateau at high error. High variance: large gap between curves, both decrease with more data.</dd>
+        <dt>Double Descent</dt><dd>Modern overparameterised models (deep nets, transformers) can generalise well despite having far more parameters than training samples. Classical bias-variance tradeoff is incomplete for this regime.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Learning curve to diagnose bias vs variance</span>
+from sklearn.model_selection import learning_curve
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+import numpy as np, matplotlib.pyplot as plt
+
+pipeline = Pipeline([('sc', StandardScaler()), ('model', SVC(C=1.0))])
+train_sizes, train_scores, val_scores = learning_curve(
+    pipeline, X, y, cv=5, n_jobs=-1,
+    train_sizes=np.linspace(0.1, 1.0, 10), scoring='accuracy'
+)
+plt.plot(train_sizes, train_scores.mean(1), label='Train')
+plt.plot(train_sizes, val_scores.mean(1), label='Validation')
+plt.fill_between(train_sizes, train_scores.mean(1)-train_scores.std(1),
+                  train_scores.mean(1)+train_scores.std(1), alpha=0.1)
+plt.xlabel('Training set size'); plt.ylabel('Accuracy'); plt.legend()</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#cross-validation">Cross-Validation</a><a href="#regularization">Regularisation</a><a href="optimization.html#early-stopping">Early Stopping</a></div>
+</section>
+
+<section class="algo-section" id="cross-validation">
+  <div class="badge-row"><span class="cat-badge">Eval &amp; Reg</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Cross-Validation</h2>
+  <p class="algo-tagline">Rotate through k train/validation splits to get a low-variance estimate of generalisation performance without a separate holdout set.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>A single train/val split gives a high-variance estimate of model performance — it depends heavily on which samples ended up in which split. K-fold cross-validation partitions the data into k equal folds, trains k models (each time using k-1 folds for training and 1 for validation), and averages their scores. This dramatically reduces the variance of the performance estimate.</p>
+      <p><strong>Stratified k-fold</strong> maintains class proportions in each fold — essential for imbalanced data. <strong>Time series CV</strong> respects temporal order by only using past data for training (expanding window or sliding window). <strong>Group k-fold</strong> ensures no patient/user/entity appears in both train and validation — prevents leakage from correlated samples.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">K-fold:   CV_score = (1/K) Σₖ score(f(X_{-k}), X_k)
+  X_k = k-th fold (validation)
+  X_{-k} = all other folds (training)
+Bias of CV estimator:
+  K=N (LOOCV): low bias, high variance
+  K=5 or 10: good bias-variance balance (recommended)
+  K=2: high bias
+Nested CV (for hyperparameter + generalisation estimate):
+  Outer loop: K-fold (performance estimate)
+  Inner loop: K-fold (hyperparameter selection)
+  Prevents optimistic bias from using val set for both
+Repeated K-fold: run K-fold M times with different splits
+  → lower variance estimate, M×K model fits</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Stratified K-fold with nested CV for hyperparameter tuning</span>
+from sklearn.model_selection import StratifiedKFold, cross_val_score, GridSearchCV
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import make_scorer, roc_auc_score
+import numpy as np
+
+outer_cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+inner_cv = StratifiedKFold(n_splits=3, shuffle=True, random_state=42)
+
+param_grid = {'n_estimators': [100, 300], 'max_depth': [None, 10, 20]}
+clf = GridSearchCV(RandomForestClassifier(), param_grid, cv=inner_cv, scoring='roc_auc')
+
+nested_scores = cross_val_score(clf, X, y, cv=outer_cv,
+                                 scoring='roc_auc', n_jobs=-1)
+print(f"Nested CV AUC: {nested_scores.mean():.4f} +/- {nested_scores.std():.4f}")
+
+<span style="color:#4e5a6e"># Time-series CV</span>
+from sklearn.model_selection import TimeSeriesSplit
+tscv = TimeSeriesSplit(n_splits=5, gap=0)  <span style="color:#4e5a6e"># gap = steps to skip between train/val</span></div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls</h3>
+      <ul class="pitfall-list">
+        <li><strong>Data leakage through preprocessing</strong>Never fit StandardScaler on full data before CV. Fit inside each fold. Use sklearn Pipeline to enforce this automatically.</li>
+        <li><strong>Optimistic nested-CV violation</strong>Using the same CV loop for hyperparameter tuning and performance estimation inflates reported scores. Use nested CV or separate test set.</li>
+        <li><strong>Ignoring group structure</strong>Medical data: patients appear multiple times. Using k-fold without GroupKFold leaks patient-level patterns into validation, giving falsely optimistic AUC.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#bias-variance">Bias-Variance</a><a href="stats.html#bootstrap">Bootstrap</a></div>
+</section>
+
+<section class="algo-section" id="precision-recall">
+  <div class="badge-row"><span class="cat-badge">Eval &amp; Reg</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Precision / Recall / F1</h2>
+  <p class="algo-tagline">Measure classifier quality beyond accuracy — precision and recall expose the true cost of false positives vs false negatives.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Accuracy is misleading when classes are imbalanced (99% accuracy on 99% negative data means always predicting negative). Precision = "of all predicted positives, how many are actually positive" — low precision means too many false alarms. Recall = "of all actual positives, how many did we find" — low recall means missing real cases. F1 is their harmonic mean, weighting both equally.</p>
+      <p>The precision-recall tradeoff is governed by the classification threshold. Lowering the threshold increases recall (fewer missed positives) but decreases precision (more false alarms). The PR curve traces this tradeoff. Average Precision (AP) = area under the PR curve — a single number summarising PR performance at all thresholds.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Confusion matrix:
+  TP = true positives, TN = true negatives
+  FP = false positives (type I), FN = false negatives (type II)
+Precision:  P = TP/(TP+FP)  (of predicted +, how many are +?)
+Recall:     R = TP/(TP+FN)  (of actual +, how many found?)
+Specificity: TN/(TN+FP)     (true negative rate)
+F1:         2PR/(P+R) = 2TP/(2TP+FP+FN)
+Fβ:         (1+β²)PR / (β²P + R)
+  β>1: recall weighted more; β<1: precision weighted more
+Average Precision: AP = Σₙ (Rₙ−Rₙ₋₁)Pₙ  (area under PR curve)
+Macro-F1: mean F1 over classes (treats all classes equally)
+Micro-F1: aggregate TP/FP/FN then compute F1 (favours large classes)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Full classification evaluation + threshold tuning</span>
+from sklearn.metrics import (precision_recall_curve, average_precision_score,
+                              f1_score, classification_report)
+import numpy as np
+
+probs = model.predict_proba(X_test)[:, 1]
+precisions, recalls, thresholds = precision_recall_curve(y_test, probs)
+ap = average_precision_score(y_test, probs)
+print(f"Average Precision: {ap:.4f}")
+
+<span style="color:#4e5a6e"># Find threshold maximising F1</span>
+f1s = 2 * precisions[:-1] * recalls[:-1] / (precisions[:-1] + recalls[:-1] + 1e-9)
+best_thresh = thresholds[np.argmax(f1s)]
+y_pred = (probs >= best_thresh).astype(int)
+print(f"Best threshold: {best_thresh:.3f}, F1: {f1s.max():.4f}")
+print(classification_report(y_test, y_pred, target_names=['neg','pos']))</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls</h3>
+      <ul class="pitfall-list">
+        <li><strong>Using accuracy on imbalanced data</strong>99% negative → predict all negative → 99% accuracy but 0% recall. Always report precision, recall, F1, and PR-AUC for imbalanced problems.</li>
+        <li><strong>Default threshold 0.5</strong>Rarely optimal. Always tune the decision threshold on a held-out validation set using the PR curve, not on the test set.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#roc-auc">ROC-AUC</a><a href="#class-imbalance">Class Imbalance</a><a href="supervised.html#logistic-reg">Logistic Regression</a></div>
+</section>
+
+<section class="algo-section" id="roc-auc">
+  <div class="badge-row"><span class="cat-badge">Eval &amp; Reg</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">ROC-AUC</h2>
+  <p class="algo-tagline">Area under the ROC curve — the probability that the model ranks a random positive above a random negative, threshold-free.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>The ROC (Receiver Operating Characteristic) curve plots True Positive Rate (recall) vs False Positive Rate (1−specificity) at every threshold. AUC-ROC = area under this curve, interpretable as P(score(positive) > score(negative)) — the probability the model correctly ranks a random positive-negative pair. AUC=0.5 is random; AUC=1.0 is perfect; AUC&lt;0.5 means predictions are inverted.</p>
+      <p>ROC-AUC is threshold-independent and insensitive to class imbalance (unlike accuracy). However, it can be misleading when false positives are much more costly than false negatives, or vice versa. In such cases, Precision-Recall AUC (AP) is more informative — it focuses on the positive class and degrades more visibly for poor performance on rare positives.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">TPR (Recall): TP/(TP+FN)  at threshold τ
+FPR:          FP/(FP+TN)  at threshold τ
+ROC curve: {(FPR(τ), TPR(τ)) : τ ∈ [0,1]}
+AUC = ∫₀¹ TPR(FPR) d(FPR)
+    = P(score(pos) > score(neg))  [Mann-Whitney interpretation]
+    = (1/n₊n₋) Σᵢ∈+ Σⱼ∈₋ 𝟙[sᵢ > sⱼ]  [exact computation]
+Trapezoidal approximation (sklearn implementation):
+  AUC ≈ Σₖ (FPRₖ₊₁−FPRₖ) · (TPRₖ₊₁+TPRₖ)/2
+PR-AUC vs ROC-AUC:
+  Imbalanced → PR-AUC more informative
+  Balanced → both valid
+  PR-AUC always ≤ prevalence when model is random</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># ROC + PR curves + calibration all at once</span>
+from sklearn.metrics import roc_curve, roc_auc_score, average_precision_score
+from sklearn.calibration import calibration_curve
+import matplotlib.pyplot as plt
+
+probs = model.predict_proba(X_test)[:, 1]
+fpr, tpr, _ = roc_curve(y_test, probs)
+auc = roc_auc_score(y_test, probs)
+ap  = average_precision_score(y_test, probs)
+
+fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+axes[0].plot(fpr, tpr, label=f'AUC={auc:.3f}'); axes[0].plot([0,1],[0,1],'--',color='gray')
+axes[0].set_xlabel('FPR'); axes[0].set_ylabel('TPR'); axes[0].set_title('ROC Curve'); axes[0].legend()
+
+frac_pos, mean_pred = calibration_curve(y_test, probs, n_bins=10)
+axes[1].plot(mean_pred, frac_pos, marker='o'); axes[1].plot([0,1],[0,1],'--',color='gray')
+axes[1].set_title('Calibration Curve')
+plt.tight_layout(); plt.show()
+print(f"ROC-AUC: {auc:.4f}  PR-AUC: {ap:.4f}")</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls</h3>
+      <ul class="pitfall-list">
+        <li><strong>AUC on severe imbalance (1:1000)</strong>ROC-AUC stays high even when the model has terrible precision for the rare class. Always also report PR-AUC and precision@K for highly imbalanced tasks.</li>
+        <li><strong>AUC says nothing about calibration</strong>A model with AUC=0.95 may have badly miscalibrated probabilities. Check reliability diagram separately.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#precision-recall">Precision/Recall</a><a href="stats.html#calibration">Calibration</a><a href="#class-imbalance">Class Imbalance</a></div>
+</section>
+
+<section class="algo-section" id="regularization">
+  <div class="badge-row"><span class="cat-badge">Eval &amp; Reg</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">L1 &amp; L2 Regularisation</h2>
+  <p class="algo-tagline">Add a penalty on weight magnitude to the loss — L1 induces sparsity, L2 shrinks all weights uniformly.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p><strong>L2 (Ridge)</strong> adds λ||w||² to the loss. The gradient of the penalty is λw — every weight is shrunk proportionally toward zero at every step. This keeps all features in the model but reduces their influence, handling multicollinearity well. Bayesian interpretation: L2 = Gaussian prior on weights.</p>
+      <p><strong>L1 (Lasso)</strong> adds λ||w||₁ to the loss. The gradient of |wᵢ| is λ·sign(wᵢ) — a constant push toward zero regardless of magnitude. For small weights, this push can drive them exactly to zero, producing sparse solutions with automatic feature selection. Bayesian interpretation: L1 = Laplace prior on weights. <strong>ElasticNet</strong> combines both: λ₁||w||₁ + λ₂||w||², balancing sparsity and multicollinearity handling.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Ridge (L2): L_reg = L + λ||w||²
+  w* = (XᵀX + λI)⁻¹Xᵀy  (invertible even if XᵀX singular)
+  ∂L_reg/∂w = ∂L/∂w + 2λw  (gradient has extra term)
+  Solution: shrink all weights proportionally
+Lasso (L1): L_reg = L + λ||w||₁
+  Solution: soft thresholding: sign(w)(|w| − λ)₊
+  Sparsity: weights exactly zero when |gradient| ≤ λ
+  Sub-gradient required (|wᵢ| non-differentiable at 0)
+ElasticNet: L + λ₁||w||₁ + λ₂||w||²
+  l1_ratio = λ₁/(λ₁+λ₂)
+sklearn convention: alpha = λ, C = 1/λ (SVM/LR)
+Weight decay in Adam = L2 via AdamW (decoupled)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># LassoCV and RidgeCV for automatic lambda selection</span>
+from sklearn.linear_model import LassoCV, RidgeCV, ElasticNetCV
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import Pipeline
+import numpy as np
+
+<span style="color:#4e5a6e"># Ridge — stable, good for multicollinear features</span>
+ridge = Pipeline([('sc', StandardScaler()),
+                   ('model', RidgeCV(alphas=np.logspace(-3, 3, 100), cv=5))])
+ridge.fit(X_train, y_train)
+print(f"Ridge alpha: {ridge['model'].alpha_:.4f}")
+
+<span style="color:#4e5a6e"># Lasso — automatic feature selection</span>
+lasso = Pipeline([('sc', StandardScaler()),
+                   ('model', LassoCV(alphas=np.logspace(-4, 1, 100), cv=5, max_iter=5000))])
+lasso.fit(X_train, y_train)
+n_nonzero = np.sum(lasso['model'].coef_ != 0)
+print(f"Lasso selected {n_nonzero}/{X_train.shape[1]} features")</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls</h3>
+      <ul class="pitfall-list">
+        <li><strong>Not scaling before regularisation</strong>L1/L2 penalties treat all features equally. Without scaling, high-magnitude features are penalised more. Always StandardScale first.</li>
+        <li><strong>Lasso instability with correlated features</strong>Among a group of correlated features, Lasso arbitrarily selects one and zeros the rest. ElasticNet is more stable and often better for grouped variables.</li>
+        <li><strong>L2 in Adam ≠ AdamW weight decay</strong>Standard Adam's weight_decay applies L2 to the gradient, not the weight. Use AdamW for correct decoupled weight decay.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#bias-variance">Bias-Variance</a><a href="supervised.html#linear-reg">Linear Regression</a><a href="optimization.html#adam">AdamW</a></div>
+</section>
+
+<section class="algo-section" id="class-imbalance">
+  <div class="badge-row"><span class="cat-badge">Eval &amp; Reg</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Class Imbalance</h2>
+  <p class="algo-tagline">When positive examples are rare, models default to predicting the majority class — correct the training signal or the decision boundary.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Class imbalance (e.g., 1:100 fraud ratio) causes models to optimise for the majority class, achieving high accuracy by ignoring minority class entirely. The fix depends on the imbalance severity and model type. Three main approaches: (1) <strong>Data-level</strong>: oversample the minority (SMOTE), undersample the majority, or combine both. (2) <strong>Algorithm-level</strong>: class weights (penalise minority misclassification more heavily). (3) <strong>Threshold adjustment</strong>: lower the decision threshold to increase recall at the cost of precision.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Class weight: w_pos = n_samples / (n_classes × n_pos)
+  Weighted loss: L = Σᵢ wᵧᵢ · CE(ŷᵢ, yᵢ)
+SMOTE (Synthetic Minority Oversampling):
+  For each minority point x, find k nearest minority neighbours
+  Generate: x_new = x + λ(xₙₑᵢᵍₕ − x), λ ~ U[0,1]
+Focal loss (class-imbalance in object detection):
+  FL(p) = −α(1−p)^γ log(p)
+  γ=2: down-weights easy (high-confidence) negatives
+  Focuses training on hard examples
+  α: balances class frequency
+Threshold at decision time:
+  τ* = argmax_τ F1(threshold=τ) on val set
+  Or: τ* = prior_neg / (prior_neg + prior_pos) for balanced cost</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Strategy 1: class_weight='balanced' (simplest, often best)</span>
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+
+clf = RandomForestClassifier(class_weight='balanced', n_estimators=300)
+clf.fit(X_train, y_train)
+
+<span style="color:#4e5a6e"># Strategy 2: SMOTE oversampling pipeline</span>
+from imblearn.over_sampling import SMOTE
+from imblearn.pipeline import Pipeline as ImbPipeline
+from sklearn.preprocessing import StandardScaler
+
+pipe = ImbPipeline([
+    ('sc', StandardScaler()),
+    ('smote', SMOTE(k_neighbors=5, sampling_strategy=0.2)),  <span style="color:#4e5a6e"># upsample minority to 20%</span>
+    ('clf', LogisticRegression(max_iter=1000))
+])
+pipe.fit(X_train, y_train)
+
+<span style="color:#4e5a6e"># Strategy 3: XGBoost scale_pos_weight</span>
+<span style="color:#4e5a6e"># ratio = sum(y==0) / sum(y==1)  # e.g. 99 for 1:100 imbalance</span>
+<span style="color:#4e5a6e"># xgb.XGBClassifier(scale_pos_weight=ratio)</span></div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls</h3>
+      <ul class="pitfall-list">
+        <li><strong>SMOTE before cross-validation split</strong>Applying SMOTE to the full dataset before CV leaks synthetic minority samples into the validation fold, inflating recall. Always SMOTE inside the training fold only — use imblearn Pipeline.</li>
+        <li><strong>Chasing recall at the cost of precision</strong>Extreme recall at threshold 0.01 is useless if precision is 0.001. Define the business cost ratio of FP vs FN, then find the cost-optimal threshold.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#precision-recall">Precision/Recall</a><a href="#roc-auc">ROC-AUC</a><a href="optimization.html#label-smoothing">Label Smoothing</a></div>
+</section>
+
+</main>
+<script>
+function applyTheme(t){const l=t==='light';document.documentElement.classList.toggle('light',l);const el=document.getElementById('themeLabel');if(el)el.textContent=l?'Light mode':'Dark mode';}
+function toggleTheme(){const l=document.documentElement.classList.contains('light');const n=l?'dark':'light';localStorage.setItem('mldi-theme',n);applyTheme(n);}
+applyTheme(localStorage.getItem('mldi-theme')||'dark');
+const sections=document.querySelectorAll('.algo-section'),links=document.querySelectorAll('.toc-link');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));const a=document.querySelector('.toc-link[href="#'+e.target.id+'"]');if(a)a.classList.add('active');}});},{threshold:0.15,rootMargin:'-60px 0px -55% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

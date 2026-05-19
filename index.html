@@ -236,8 +236,8 @@ body{
 /* ─── GRID ─── */
 .cards-grid{
   display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:16px;
+  grid-template-columns:repeat(auto-fill,minmax(285px,1fr));
+  gap:13px;
 }
 .empty-state{
   display:none;
@@ -255,7 +255,7 @@ body{
   background:var(--bg2);
   border:1px solid var(--border);
   border-radius:11px;
-  padding:20px 20px 16px;
+  padding:17px 17px 13px;
   cursor:pointer;
   transition:transform .18s ease,border-color .18s,box-shadow .18s;
   position:relative;
@@ -288,13 +288,13 @@ body{
 }
 .card-name{
   font-family:'DM Serif Display',serif;
-  font-size:19px;
+  font-size:17px;
   line-height:1.2;
   color:var(--text);
   flex:1;
 }
 .cat-pill{
-  font-size:9px;
+  font-size:8px;
   font-family:'IBM Plex Mono',monospace;
   letter-spacing:.06em;
   text-transform:uppercase;
@@ -308,7 +308,7 @@ body{
   margin-top:3px;
 }
 .card-tag{
-  font-size:13.5px;
+  font-size:12px;
   color:var(--text2);
   line-height:1.5;
   font-style:italic;
@@ -470,6 +470,10 @@ html.light .card-svg { background: #edf0f5; }
 .related-pills{display:flex;flex-wrap:wrap;gap:5px}
 .related-pill{font-family:'IBM Plex Mono',monospace;font-size:10px;padding:3px 9px;border-radius:100px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;transition:border-color .12s,color .12s}
 .related-pill:hover{color:var(--cat-color);border-color:var(--cat-color)}
+.deepdive-bar{margin-top:18px;padding-top:16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.deepdive-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}
+.deepdive-btn{display:inline-flex;align-items:center;gap:6px;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;padding:7px 16px;border-radius:7px;background:color-mix(in srgb,var(--cat-color) 12%,transparent);border:1px solid color-mix(in srgb,var(--cat-color) 35%,transparent);color:var(--cat-color);text-decoration:none;transition:background .15s,border-color .15s}
+.deepdive-btn:hover{background:color-mix(in srgb,var(--cat-color) 20%,transparent);border-color:var(--cat-color)}
 
 /* ─── DIFF FILTER ─── */
 .diff-filter{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
@@ -557,9 +561,9 @@ html.light .card-svg { background: #edf0f5; }
     <span class="theme-toggle-label" id="themeLabel">Dark mode</span>
   </div>
   <div class="sb-footer">
-    ML &amp; DL Reference<br>
-    Click any card for full intuition
-    
+    Paresh's ML &amp; DL Reference<br>
+    Click any card for full intuition<br><br>
+    <a href="https://github.com" target="_blank">github.com →</a>
   </div>
 </aside>
 
@@ -619,6 +623,10 @@ html.light .card-svg { background: #edf0f5; }
         <div class="sec-lbl">Related Concepts</div>
         <div class="related-pills" id="modalRelated"></div>
       </div>
+      <div class="deepdive-bar">
+        <span class="deepdive-lbl">Full reference</span>
+        <a id="deepdiveLink" href="#" target="_blank" class="deepdive-btn">Deep Dive →</a>
+      </div>
     </div>
   </div>
 </div>
@@ -635,6 +643,16 @@ const CATS = {
   evaluation:   { label:'Eval & Reg',             color:'#f5a742' },
   rl:           { label:'Reinforcement Learning', color:'#e879a0' },
   stats:        { label:'Probabilistic & Stats',  color:'#22d3ee' },
+};
+
+const DEEPDIVE_FILES = {
+  supervised:   'supervised.html',
+  unsupervised: 'unsupervised.html',
+  deep:         'deep-learning.html',
+  optimization: 'optimization.html',
+  evaluation:   'evaluation.html',
+  rl:           'rl.html',
+  stats:        'stats.html',
 };
 
 // ─────────────────────────────────────────
@@ -2486,6 +2504,16 @@ function openModal(id) {
 
   document.getElementById('overlay').classList.add('open');
   document.body.style.overflow = 'hidden';
+
+  // Deep dive link
+  const ddFile = DEEPDIVE_FILES[c.cat];
+  const ddLink = document.getElementById('deepdiveLink');
+  if (ddFile) {
+    ddLink.href = `${ddFile}#${c.id}`;
+    ddLink.style.display = '';
+  } else {
+    ddLink.style.display = 'none';
+  }
 }
 
 function closeModal() {

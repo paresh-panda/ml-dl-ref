@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Probabilistic & Stats — Deep Dive Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0f14;--bg2:#12161d;--bg3:#1a1f28;--bg4:#222836;--border:#2a3141;--text:#e2e8f0;--text2:#8892a4;--text3:#4e5a6e;--page-color:#22d3ee}
+html.light{--bg:#f4f6f9;--bg2:#ffffff;--bg3:#edf0f5;--bg4:#e2e7ef;--border:#d0d8e8;--text:#1a2030;--text2:#4a5568;--text3:#9aa5b4}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh}
+.sidebar{width:252px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);padding:22px 14px 24px;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.back-link{display:inline-flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);text-decoration:none;padding:6px 8px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);margin-bottom:16px;transition:color .15s}.back-link:hover{color:var(--text2)}
+.sb-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--text);margin-bottom:3px;line-height:1.2}
+.sb-count{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.toc-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;padding-left:4px}
+.toc-link{display:block;font-size:12px;color:var(--text2);text-decoration:none;padding:5px 8px;border-radius:5px;margin-bottom:1px;transition:background .12s,color .12s;border-left:2px solid transparent}.toc-link:hover,.toc-link.active{background:var(--bg3);color:var(--text);border-left-color:var(--page-color)}
+.sb-divider{height:1px;background:var(--border);margin:12px 0}
+.theme-row{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:auto;padding-top:12px}
+.t-track{position:relative;width:40px;height:22px;background:var(--bg4);border:1px solid var(--border);border-radius:100px;flex-shrink:0}.t-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--text3);transition:transform .2s,background .2s}
+html.light .t-track{background:#cffafe;border-color:#67e8f9}html.light .t-thumb{transform:translateX(18px);background:#0891b2}
+.t-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.main{margin-left:252px;flex:1;padding:44px 44px 80px}
+.page-hdr{margin-bottom:40px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.page-hdr h1{font-family:'DM Serif Display',serif;font-size:30px;color:var(--text);margin-bottom:6px}
+.page-hdr p{font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.algo-section{padding:36px 0;border-bottom:1px solid var(--border)}.algo-section:last-child{border-bottom:none}
+.badge-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cat-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:color-mix(in srgb,var(--page-color) 12%,transparent);color:var(--page-color);border:1px solid color-mix(in srgb,var(--page-color) 28%,transparent)}
+.diff-F{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#3ecf7e18;color:#3ecf7e;border:1px solid #3ecf7e33}
+.diff-I{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f5a74218;color:#f5a742;border:1px solid #f5a74233}
+.diff-A{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f0756018;color:#f07560;border:1px solid #f0756033}
+.algo-title{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text);margin-bottom:6px}
+.algo-tagline{font-size:14px;color:var(--text2);font-style:italic;margin-bottom:24px;line-height:1.55}
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.block{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.block.full{grid-column:1/-1}
+.block h3{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.block p{font-size:13px;line-height:1.75;color:var(--text2)}.block p+p{margin-top:8px}
+.math-pre{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--page-color);border-radius:0 6px 6px 0;padding:11px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.8;white-space:pre;overflow-x:auto;margin-top:10px}
+.code-pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 15px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.75;white-space:pre;overflow-x:auto;margin-top:10px}
+.concepts-dl{margin-top:6px}.concepts-dl dt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--page-color);margin-top:10px;margin-bottom:2px}.concepts-dl dt:first-child{margin-top:0}
+.concepts-dl dd{font-size:12.5px;color:var(--text2);line-height:1.6;padding-left:10px;border-left:2px solid var(--border)}
+.pitfall-list{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:6px}.pitfall-list li{font-size:12.5px;color:var(--text2);line-height:1.6;padding:7px 12px;border-radius:5px;background:rgba(240,117,96,.06);border-left:3px solid #f07560}.pitfall-list li strong{color:#f07560;font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;display:block;margin-bottom:2px}
+.see-also{margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}.see-also-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}.see-also a{font-size:11px;font-family:'IBM Plex Mono',monospace;padding:3px 9px;border-radius:100px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);text-decoration:none;transition:color .12s,border-color .12s}.see-also a:hover{color:var(--page-color);border-color:var(--page-color)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:820px){.sidebar{display:none}.main{margin-left:0;padding:24px 16px 40px}.blocks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a href="index.html" class="back-link">← Back to Index</a>
+  <div class="sb-title">Probabilistic<br>&amp; Stats</div>
+  <div class="sb-count">7 topics</div>
+  <div class="toc-label">Topics</div>
+  <a class="toc-link" href="#bayesian-inf">Bayesian Inference</a>
+  <a class="toc-link" href="#mcmc">MCMC</a>
+  <a class="toc-link" href="#bootstrap">Bootstrap</a>
+  <a class="toc-link" href="#hypothesis-test">Hypothesis Testing</a>
+  <a class="toc-link" href="#calibration">Probability Calibration</a>
+  <a class="toc-link" href="#causal-inf">Causal Inference</a>
+  <a class="toc-link" href="#feature-sel">Feature Selection</a>
+  <div class="sb-divider"></div>
+  <div class="theme-row" onclick="toggleTheme()">
+    <div class="t-track"><div class="t-thumb"></div></div>
+    <span class="t-lbl" id="themeLabel">Dark mode</span>
+  </div>
+</aside>
+<main class="main">
+<div class="page-hdr">
+  <h1>Probabilistic &amp; Stats</h1>
+  <p>7 topics · principle · math · key concepts · code · pitfalls</p>
+</div>
+
+<section class="algo-section" id="bayesian-inf">
+  <div class="badge-row"><span class="cat-badge">Stats</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Bayesian Inference</h2>
+  <p class="algo-tagline">Update prior beliefs with evidence via Bayes' theorem — the posterior distribution encodes all information about parameters.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Bayesian inference treats model parameters θ as random variables, not fixed unknowns. The prior p(θ) encodes beliefs before seeing data. The likelihood p(D|θ) measures how probable the data is under each θ. Bayes' theorem gives the posterior p(θ|D) ∝ p(D|θ)·p(θ) — updated beliefs after observing data. Predictions marginalise over the posterior: p(ŷ|x,D) = ∫ p(ŷ|x,θ)p(θ|D)dθ, naturally propagating parameter uncertainty into prediction uncertainty.</p>
+      <p>Conjugate priors (where prior and posterior are in the same distribution family) allow closed-form posteriors — e.g., Beta prior + Bernoulli likelihood = Beta posterior. For complex models, closed-form solutions are intractable; use MCMC (exact but slow) or Variational Inference (approximate but fast).</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Bayes' theorem:
+  p(θ|D) = p(D|θ)·p(θ) / p(D)
+  posterior ∝ likelihood × prior
+  p(D) = ∫ p(D|θ)p(θ)dθ  (marginal likelihood / evidence)
+Conjugate pairs:
+  Beta(α,β) + Bernoulli → Beta(α+k, β+n-k)
+  Normal(μ₀,τ₀²) + Normal(σ² known) → Normal posterior
+  Dirichlet(α) + Multinomial → Dirichlet(α+counts)
+MAP estimate: θ_MAP = argmax_θ log p(D|θ) + log p(θ)
+  = argmin_θ NLL + regularisation  (Gaussian prior = L2)
+Predictive posterior: p(y*|x*,D) = ∫ p(y*|x*,θ)p(θ|D)dθ</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Prior</dt><dd>Encodes beliefs before seeing data. Informative prior: concentrated; Weak/diffuse prior: spread out. Prior choice matters most with little data.</dd>
+        <dt>Posterior</dt><dd>Updated distribution after observing data. With large n, posterior concentrates around the MLE regardless of prior (Bernstein-von Mises).</dd>
+        <dt>Credible Interval</dt><dd>Bayesian analog of CI: 95% posterior mass lies within this interval. Direct probabilistic interpretation: "95% probability θ is in this range."</dd>
+        <dt>Marginal Likelihood (Evidence)</dt><dd>p(D) = normalisation constant. Used for model comparison (Bayes factors). Higher evidence = better model (accounting for complexity).</dd>
+        <dt>Variational Inference</dt><dd>Approximate posterior with a tractable family q_φ(θ) by minimising KL(q||p). ELBO = -VIGO. Scales to large models (VAE, Bayesian NN).</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Bayesian A/B test with Beta-Bernoulli conjugate</span>
+import numpy as np
+from scipy import stats
+
+<span style="color:#4e5a6e"># Observed: A: 47/1000 conversions, B: 56/1000</span>
+alpha_A, beta_A = 1 + 47, 1 + 953   <span style="color:#4e5a6e"># Beta posterior for A</span>
+alpha_B, beta_B = 1 + 56, 1 + 944   <span style="color:#4e5a6e"># Beta posterior for B</span>
+
+<span style="color:#4e5a6e"># Monte Carlo P(B > A)</span>
+n_samples = 100000
+samples_A = np.random.beta(alpha_A, beta_A, n_samples)
+samples_B = np.random.beta(alpha_B, beta_B, n_samples)
+prob_B_better = (samples_B > samples_A).mean()
+print(f"P(B > A) = {prob_B_better:.4f}")
+
+<span style="color:#4e5a6e"># Expected lift</span>
+lift = ((samples_B - samples_A) / samples_A)
+print(f"Expected lift: {lift.mean():.2%} [{np.percentile(lift,5):.2%}, {np.percentile(lift,95):.2%}]")
+
+<span style="color:#4e5a6e"># PyMC for general Bayesian models</span>
+<span style="color:#4e5a6e"># import pymc as pm</span>
+<span style="color:#4e5a6e"># with pm.Model(): theta = pm.Beta('theta',1,1); obs = pm.Bernoulli('obs',theta,observed=data)</span>
+<span style="color:#4e5a6e">#   trace = pm.sample(2000, return_inferencedata=True)</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#mcmc">MCMC</a><a href="supervised.html#bayesian-lr">Bayesian LR</a><a href="supervised.html#gaussian-process">Gaussian Process</a></div>
+</section>
+
+<section class="algo-section" id="mcmc">
+  <div class="badge-row"><span class="cat-badge">Stats</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">MCMC — Markov Chain Monte Carlo</h2>
+  <p class="algo-tagline">Sample from an intractable posterior by constructing a Markov chain whose stationary distribution is the target — the gold standard for Bayesian computation.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>MCMC constructs a Markov chain over θ-space that has the target posterior p(θ|D) as its stationary distribution. Under ergodicity, the chain samples converge to the posterior regardless of starting point. <strong>Metropolis-Hastings</strong> proposes a new θ' from a proposal distribution q(θ'|θ), then accepts it with probability min(1, p(θ'|D)q(θ|θ')/p(θ|D)q(θ'|θ)), ensuring detailed balance (reversibility) which guarantees the posterior is stationary.</p>
+      <p><strong>HMC (Hamiltonian Monte Carlo)</strong> uses gradient information to make large, efficient moves through high-dimensional parameter spaces. NUTS (No-U-Turn Sampler) automatically tunes HMC step size and trajectory length — the engine behind Stan and PyMC's default sampler. NUTS achieves much lower autocorrelation than Metropolis-Hastings, requiring 10-100× fewer samples for equivalent effective sample size.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Metropolis-Hastings:
+  Propose: θ' ~ q(θ'|θ)
+  Accept: min(1, p(θ'|D)q(θ|θ') / p(θ|D)q(θ'|θ))
+  If accepted: θ ← θ'; else: θ ← θ
+Detailed balance: p(θ)T(θ'|θ) = p(θ')T(θ|θ') → stationary = p
+HMC: augment with momentum r ~ N(0,M)
+  H(θ,r) = −log p(θ|D) + ½rᵀM⁻¹r  (Hamiltonian)
+  Leapfrog integration preserves H → high acceptance
+  ε: step size, L: leapfrog steps (tuned by NUTS)
+Diagnostics:
+  R̂ (Gelman-Rubin): < 1.1 for convergence (run multiple chains)
+  ESS (Effective Sample Size): > 400 per parameter
+  Divergences: 0 (or very few)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Bayesian regression with PyMC (NUTS sampler)</span>
+import pymc as pm, arviz as az, numpy as np
+
+with pm.Model() as model:
+    <span style="color:#4e5a6e"># Priors</span>
+    alpha = pm.Normal('alpha', mu=0, sigma=10)
+    beta  = pm.Normal('beta', mu=0, sigma=1, shape=X_train.shape[1])
+    sigma = pm.HalfNormal('sigma', sigma=1)
+    <span style="color:#4e5a6e"># Likelihood</span>
+    mu = alpha + pm.math.dot(X_train, beta)
+    y_obs = pm.Normal('y_obs', mu=mu, sigma=sigma, observed=y_train)
+    <span style="color:#4e5a6e"># Sample with NUTS</span>
+    trace = pm.sample(2000, tune=1000, chains=4, target_accept=0.9, return_inferencedata=True)
+
+print(az.summary(trace, var_names=['alpha','beta','sigma']))
+print(f"R-hat max: {az.rhat(trace).max().values:.4f}")  <span style="color:#4e5a6e"># should be < 1.1</span>
+az.plot_posterior(trace, var_names=['beta'])</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#bayesian-inf">Bayesian Inference</a><a href="supervised.html#gaussian-process">Gaussian Process</a></div>
+</section>
+
+<section class="algo-section" id="bootstrap">
+  <div class="badge-row"><span class="cat-badge">Stats</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Bootstrap</h2>
+  <p class="algo-tagline">Resample with replacement to estimate the sampling distribution of any statistic — no distributional assumptions needed.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>The bootstrap estimates the uncertainty of a statistic T(X) by treating the empirical distribution as the population. Draw B bootstrap samples of size n with replacement; compute T on each; the distribution of T across bootstrap samples approximates its sampling distribution. The percentile confidence interval [T_{α/2}, T_{1-α/2}] across bootstrap statistics gives a non-parametric CI. No assumptions about the underlying distribution.</p>
+      <p>The BCa (Bias-Corrected and accelerated) bootstrap is more accurate, correcting for bias and skewness in the bootstrap distribution. The paired bootstrap is used for comparing two models: resample test examples, compute metric difference; repeat B=10,000 times to get the CI on improvement. This properly accounts for correlation between models evaluated on the same samples.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">For each b = 1,...,B:
+  X*_b = sample n with replacement from X
+  T*_b = T(X*_b)
+Bootstrap SE: σ̂_B = √[(1/B-1)Σ(T*_b − T̄*)²]
+Percentile CI: [T*_{α/2}, T*_{1-α/2}]
+BCa CI: bias-corrected percentile
+  z₀ = Φ⁻¹(#T*_b < T_obs / B)  (bias correction)
+  â = acceleration (3rd moment of jackknife estimates)
+Paired model comparison bootstrap:
+  δ_b = metric(model_A, X*_b) - metric(model_B, X*_b)
+  95% CI on Δ = [δ_{0.025}, δ_{0.975}]
+  Hypothesis test: P-value = #{δ_b ≤ 0} / B</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Bootstrap CI for model AUC + paired model comparison</span>
+from sklearn.utils import resample
+from sklearn.metrics import roc_auc_score
+import numpy as np
+
+def bootstrap_ci(y_true, y_score, n_bootstrap=2000, ci=0.95):
+    auc_scores = []
+    for _ in range(n_bootstrap):
+        yt, ys = resample(y_true, y_score, stratify=y_true)
+        auc_scores.append(roc_auc_score(yt, ys))
+    lower = np.percentile(auc_scores, (1-ci)/2 * 100)
+    upper = np.percentile(auc_scores, (1+ci)/2 * 100)
+    return np.mean(auc_scores), lower, upper
+
+auc, lo, hi = bootstrap_ci(y_test, probs_A)
+print(f"Model A AUC: {auc:.4f} [{lo:.4f}, {hi:.4f}]")
+
+<span style="color:#4e5a6e"># Paired bootstrap to compare A vs B</span>
+n = len(y_test)
+deltas = []
+for _ in range(5000):
+    idx = np.random.choice(n, n, replace=True)
+    yt = y_test[idx]
+    delta = roc_auc_score(yt, probs_A[idx]) - roc_auc_score(yt, probs_B[idx])
+    deltas.append(delta)
+print(f"A-B delta CI: [{np.percentile(deltas,2.5):.4f}, {np.percentile(deltas,97.5):.4f}]")
+print(f"P(A>B) = {np.mean(np.array(deltas) > 0):.4f}")</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#hypothesis-test">Hypothesis Testing</a><a href="evaluation.html#cross-validation">Cross-Validation</a></div>
+</section>
+
+<section class="algo-section" id="hypothesis-test">
+  <div class="badge-row"><span class="cat-badge">Stats</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Hypothesis Testing</h2>
+  <p class="algo-tagline">Formalise the question "could this effect be due to chance?" — p-values, power, and effect sizes are the core vocabulary.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Hypothesis testing assesses whether observed data is consistent with a null hypothesis H₀ (typically "no effect"). The p-value is P(observing data at least as extreme as seen | H₀ is true) — the probability of the test statistic under H₀. If p &lt; α (significance level, typically 0.05), reject H₀. Critical: the p-value is NOT P(H₀ is true | data).</p>
+      <p>For A/B testing and ML experiments, the key concerns are: (1) <strong>Multiple comparisons</strong>: testing K hypotheses inflates the type-I error rate — apply Bonferroni correction (α/K) or FDR control (Benjamini-Hochberg). (2) <strong>Power</strong>: P(correctly detecting a real effect) — compute minimum detectable effect and required sample size before running the experiment, not after. (3) <strong>Effect size</strong>: a tiny but real effect may be practically meaningless even if statistically significant at large n.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">p-value: P(T ≥ t_obs | H₀)
+Two-sample t-test:
+  t = (x̄₁ − x̄₂) / √(s₁²/n₁ + s₂²/n₂)
+  df ≈ (Welch's approximation)
+Effect size (Cohen's d):
+  d = (μ₁ − μ₂) / σ_pooled
+  d=0.2: small; d=0.5: medium; d=0.8: large
+Power: 1 − β = P(reject H₀ | H₁ true)
+Sample size for t-test:
+  n ≈ 2(z_{α/2} + z_β)² σ²/δ²
+  (δ = minimum detectable effect)
+Bonferroni: α_adj = α/K  (K tests)
+BH FDR: sort p-values p₍₁₎ ≤ … ≤ p₍ₘ₎
+  reject all H₀₍ᵢ₎ where p₍ᵢ₎ ≤ (i/m)α</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># A/B test: Welch's t-test + effect size + power</span>
+from scipy import stats
+from statsmodels.stats.power import TTestIndPower
+import numpy as np
+
+control = np.array([...])  <span style="color:#4e5a6e"># metric values for control group</span>
+variant = np.array([...]); <span style="color:#4e5a6e"># metric values for variant group</span>
+
+t_stat, p_value = stats.ttest_ind(control, variant, equal_var=False)
+cohens_d = (variant.mean() - control.mean()) / np.sqrt(
+    (variant.std()**2 + control.std()**2) / 2)
+
+print(f"t={t_stat:.3f}, p={p_value:.4f}, Cohen's d={cohens_d:.3f}")
+print(f"Variant mean: {variant.mean():.4f} (+{(variant.mean()/control.mean()-1):.2%})")
+
+<span style="color:#4e5a6e"># Sample size calculation for future tests</span>
+analysis = TTestIndPower()
+n_required = analysis.solve_power(effect_size=0.1, alpha=0.05, power=0.8, ratio=1.0)
+print(f"Required n per group for d=0.1: {int(np.ceil(n_required))}")</div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls</h3>
+      <ul class="pitfall-list">
+        <li><strong>Peeking / optional stopping</strong>Checking p-values as data accumulates and stopping when p &lt; 0.05 inflates type-I error to ~30-40%. Use sequential testing (mSPRT) or pre-commit to fixed sample size.</li>
+        <li><strong>Significant ≠ important</strong>With n=100,000, a 0.001% conversion improvement is statistically significant (p &lt; 0.001) but practically meaningless. Always report effect size and CI.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#bootstrap">Bootstrap</a><a href="#causal-inf">Causal Inference</a><a href="evaluation.html#cross-validation">Cross-Validation</a></div>
+</section>
+
+<section class="algo-section" id="calibration">
+  <div class="badge-row"><span class="cat-badge">Stats</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Probability Calibration</h2>
+  <p class="algo-tagline">A well-calibrated model's confidence matches empirical frequency — of all predictions with p=0.7, 70% should actually be positive.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Calibration measures whether a model's probability estimates are trustworthy. A model predicting 0.8 for 1000 examples should have ~800 of them be positive. Models are often poorly calibrated: SVMs output scores far from probabilities; Random Forests predict extreme values (too confident for intermediate cases); Neural Nets can be overconfident. Miscalibrated probabilities hurt downstream decision-making, risk models, and ensembles.</p>
+      <p>Two calibration methods: <strong>Platt Scaling</strong> fits a logistic regression on the model's raw scores against labels on a held-out calibration set — works best when the calibration error is roughly sigmoidal. <strong>Isotonic Regression</strong> fits a non-decreasing step function — more flexible, better for arbitrary calibration curves, but needs more calibration data (&gt;1000 examples).</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Perfect calibration: P(Y=1 | p̂=p) = p for all p ∈ [0,1]
+Expected Calibration Error (ECE):
+  ECE = Σ_b (|Bₙ|/n) |accuracy(Bₙ) − confidence(Bₙ)|
+  (weighted avg abs difference across M bins, M=10-15)
+Brier Score: (1/n)Σ(pᵢ − yᵢ)²   (proper scoring rule)
+  Decomposition: reliability + resolution − uncertainty
+  (lower is better; random = prevalence(1-prevalence))
+Platt Scaling: p_cal = σ(a·score + b)
+  a,b fitted by LogReg on (score, y) for calibration data
+Isotonic Regression: non-parametric monotone step function
+  Better for large calibration sets; overfits on small ones
+Reliability Diagram: bins of predicted prob vs actual freq</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Calibrate classifier and measure ECE</span>
+from sklearn.calibration import CalibratedClassifierCV, calibration_curve
+from sklearn.metrics import brier_score_loss
+import numpy as np, matplotlib.pyplot as plt
+
+<span style="color:#4e5a6e"># 3-way split: train / calibrate / test</span>
+<span style="color:#4e5a6e"># Or: CalibratedClassifierCV with cv=5 (built-in)</span>
+cal_model = CalibratedClassifierCV(base_model, method='isotonic', cv=5)
+cal_model.fit(X_train, y_train)
+
+probs_raw = base_model.predict_proba(X_test)[:, 1]
+probs_cal = cal_model.predict_proba(X_test)[:, 1]
+
+def ece(y_true, y_prob, n_bins=15):
+    bins = np.linspace(0, 1, n_bins+1)
+    ece_val = 0
+    for i in range(n_bins):
+        mask = (y_prob > bins[i]) & (y_prob <= bins[i+1])
+        if mask.sum() == 0: continue
+        acc = y_true[mask].mean(); conf = y_prob[mask].mean()
+        ece_val += mask.mean() * abs(acc - conf)
+    return ece_val
+
+print(f"ECE before: {ece(y_test, probs_raw):.4f}")
+print(f"ECE after:  {ece(y_test, probs_cal):.4f}")
+print(f"Brier before: {brier_score_loss(y_test, probs_raw):.4f}")
+print(f"Brier after:  {brier_score_loss(y_test, probs_cal):.4f}")</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#bayesian-inf">Bayesian Inference</a><a href="supervised.html#isotonic-reg">Isotonic Regression</a><a href="evaluation.html#roc-auc">ROC-AUC</a></div>
+</section>
+
+<section class="algo-section" id="causal-inf">
+  <div class="badge-row"><span class="cat-badge">Stats</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">Causal Inference</h2>
+  <p class="algo-tagline">Distinguish correlation from causation — estimate what would have happened under a counterfactual treatment assignment.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Causal inference asks "what is the effect of treatment T on outcome Y?" when T is not randomly assigned. Observational data suffers from confounding: variables that affect both T and Y create spurious associations. The Potential Outcomes framework (Rubin) defines the causal effect as Y(T=1) − Y(T=0) for each unit, where Y(T=1) and Y(T=0) are counterfactual outcomes. We observe only one; the other is the "fundamental problem of causal inference."</p>
+      <p>Key methods: <strong>Propensity Score Matching/Weighting</strong>: balance the distribution of confounders between treatment groups by matching or reweighting. <strong>Instrumental Variables (IV)</strong>: use an exogenous variable Z (correlated with T, not affecting Y except through T) to estimate causal effect. <strong>Difference-in-Differences (DiD)</strong>: compare pre/post changes between treatment and control groups. <strong>Regression Discontinuity (RD)</strong>: exploit a sharp threshold in treatment assignment.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Potential outcomes: Yᵢ(T=t) = counterfactual outcome
+ATE (Average Treatment Effect): E[Y(1) − Y(0)]
+ATT: E[Y(1) − Y(0) | T=1]
+Confounding: P(Y|T) ≠ P(Y|do(T))  (Pearl do-calculus)
+Propensity score: e(X) = P(T=1|X)
+  IPW estimator: ATE = (1/n)Σ [TᵢYᵢ/eᵢ − (1−Tᵢ)Yᵢ/(1−eᵢ)]
+Doubly robust (AIPW):
+  ATE = (1/n)Σ [μ₁(Xᵢ) − μ₀(Xᵢ)
+              + Tᵢ(Yᵢ−μ₁(Xᵢ))/eᵢ
+              − (1−Tᵢ)(Yᵢ−μ₀(Xᵢ))/(1−eᵢ)]
+  Consistent if either μ or e correctly specified
+DiD: ATE = (ȳ_treat,post − ȳ_treat,pre) − (ȳ_ctrl,post − ȳ_ctrl,pre)
+IV: β_IV = Cov(Z,Y)/Cov(Z,T)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Doubly robust ATE with EconML</span>
+from econml.dr import LinearDRLearner
+from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor
+
+<span style="color:#4e5a6e"># T: treatment (0/1), Y: outcome, X: covariates</span>
+learner = LinearDRLearner(
+    model_propensity=GradientBoostingClassifier(n_estimators=100),
+    model_regression=GradientBoostingRegressor(n_estimators=100),
+    cv=5
+)
+learner.fit(Y_train, T_train, X=X_train)
+
+ate = learner.ate(X_test)
+ate_ci = learner.ate_interval(X_test, alpha=0.05)
+print(f"ATE: {ate:.4f}, 95% CI: {ate_ci}")
+
+<span style="color:#4e5a6e"># Heterogeneous treatment effects (CATE)</span>
+cate = learner.effect(X_test)   <span style="color:#4e5a6e"># individual treatment effects</span>
+print(f"CATE range: [{cate.min():.4f}, {cate.max():.4f}]")</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#hypothesis-test">Hypothesis Testing</a><a href="#bayesian-inf">Bayesian Inference</a><a href="supervised.html#linear-reg">Linear Regression</a></div>
+</section>
+
+<section class="algo-section" id="feature-sel">
+  <div class="badge-row"><span class="cat-badge">Stats</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Feature Selection</h2>
+  <p class="algo-tagline">Remove irrelevant and redundant features — reduces overfitting, improves interpretability, and cuts inference latency.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Feature selection reduces the input dimensionality by keeping only the most predictive features. <strong>Filter methods</strong> rank features by a univariate criterion (mutual information, correlation, chi-squared) independently of the model — fast but ignore feature interactions. <strong>Wrapper methods</strong> evaluate feature subsets using the actual model — recursive feature elimination (RFE) trains a model, removes the least important feature, and repeats. Accurate but O(p²) model fits. <strong>Embedded methods</strong> learn feature importance during training: L1 regularisation sets low-importance weights to zero; tree-based feature importances rank features by impurity reduction or permutation.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Mutual Information (filter):
+  MI(X;Y) = Σ p(x,y) log(p(x,y)/(p(x)p(y)))
+  = H(Y) − H(Y|X)  (bits of Y revealed by X)
+Correlation (filter): |ρ(xⱼ,y)| = |Cov(xⱼ,y)/(σⱼσᵧ)|
+Chi-squared (categorical): χ² = Σ (O−E)²/E
+RFE: fit model → rank features → drop k% lowest → repeat
+Gini importance (tree): Σ nodes with feature j: ΔGini_t
+Permutation importance: Δmetric when xⱼ shuffled
+SHAP (SHapley Additive exPlanations):
+  φⱼ = Σ_S (|S|!(p-|S|-1)!/p!)[f(S∪{j})−f(S)]
+  = exact Shapley values (from game theory)
+  Model-agnostic, local+global explanations</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Feature selection: mutual info + SHAP + RFE</span>
+from sklearn.feature_selection import SelectKBest, mutual_info_classif, RFECV
+from sklearn.ensemble import RandomForestClassifier
+import shap, numpy as np
+
+<span style="color:#4e5a6e"># Filter: mutual information</span>
+selector = SelectKBest(mutual_info_classif, k=20)
+X_filtered = selector.fit_transform(X_train, y_train)
+selected = feature_names[selector.get_support()]
+print(f"Top 20 by MI: {selected[:5]}...")
+
+<span style="color:#4e5a6e"># Embedded: SHAP values</span>
+model = RandomForestClassifier(n_estimators=300).fit(X_train, y_train)
+explainer = shap.TreeExplainer(model)
+shap_values = explainer.shap_values(X_test)
+shap.summary_plot(shap_values[1], X_test, feature_names=feature_names)
+
+<span style="color:#4e5a6e"># Wrapper: RFECV (auto-selects optimal number of features)</span>
+rfecv = RFECV(RandomForestClassifier(n_estimators=100), cv=5, scoring='roc_auc')
+rfecv.fit(X_train, y_train)
+print(f"Optimal features: {rfecv.n_features_}")</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="evaluation.html#bias-variance">Bias-Variance</a><a href="evaluation.html#regularization">Regularisation</a><a href="supervised.html#random-forest">Random Forest</a></div>
+</section>
+
+</main>
+<script>
+function applyTheme(t){const l=t==='light';document.documentElement.classList.toggle('light',l);const el=document.getElementById('themeLabel');if(el)el.textContent=l?'Light mode':'Dark mode';}
+function toggleTheme(){const l=document.documentElement.classList.contains('light');const n=l?'dark':'light';localStorage.setItem('mldi-theme',n);applyTheme(n);}
+applyTheme(localStorage.getItem('mldi-theme')||'dark');
+const sections=document.querySelectorAll('.algo-section'),links=document.querySelectorAll('.toc-link');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));const a=document.querySelector('.toc-link[href="#'+e.target.id+'"]');if(a)a.classList.add('active');}});},{threshold:0.15,rootMargin:'-60px 0px -55% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

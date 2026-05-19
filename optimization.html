@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Optimization — Deep Dive Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0f14;--bg2:#12161d;--bg3:#1a1f28;--bg4:#222836;--border:#2a3141;--text:#e2e8f0;--text2:#8892a4;--text3:#4e5a6e;--page-color:#c4a7f5}
+html.light{--bg:#f4f6f9;--bg2:#ffffff;--bg3:#edf0f5;--bg4:#e2e7ef;--border:#d0d8e8;--text:#1a2030;--text2:#4a5568;--text3:#9aa5b4}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh}
+.sidebar{width:252px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);padding:22px 14px 24px;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.back-link{display:inline-flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);text-decoration:none;padding:6px 8px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);margin-bottom:16px;transition:color .15s}.back-link:hover{color:var(--text2)}
+.sb-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--text);margin-bottom:3px}
+.sb-count{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.toc-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;padding-left:4px}
+.toc-link{display:block;font-size:12px;color:var(--text2);text-decoration:none;padding:5px 8px;border-radius:5px;margin-bottom:1px;transition:background .12s,color .12s;border-left:2px solid transparent}.toc-link:hover,.toc-link.active{background:var(--bg3);color:var(--text);border-left-color:var(--page-color)}
+.sb-divider{height:1px;background:var(--border);margin:12px 0}
+.theme-row{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:auto;padding-top:12px}
+.t-track{position:relative;width:40px;height:22px;background:var(--bg4);border:1px solid var(--border);border-radius:100px;flex-shrink:0}.t-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--text3);transition:transform .2s,background .2s}
+html.light .t-track{background:#ede9fe;border-color:#c4b5fd}html.light .t-thumb{transform:translateX(18px);background:#7c3aed}
+.t-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.main{margin-left:252px;flex:1;padding:44px 44px 80px}
+.page-hdr{margin-bottom:40px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.page-hdr h1{font-family:'DM Serif Display',serif;font-size:30px;color:var(--text);margin-bottom:6px}
+.page-hdr p{font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.algo-section{padding:36px 0;border-bottom:1px solid var(--border)}.algo-section:last-child{border-bottom:none}
+.badge-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cat-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:color-mix(in srgb,var(--page-color) 12%,transparent);color:var(--page-color);border:1px solid color-mix(in srgb,var(--page-color) 28%,transparent)}
+.diff-F{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#3ecf7e18;color:#3ecf7e;border:1px solid #3ecf7e33}
+.diff-I{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f5a74218;color:#f5a742;border:1px solid #f5a74233}
+.diff-A{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f0756018;color:#f07560;border:1px solid #f0756033}
+.algo-title{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text);margin-bottom:6px}
+.algo-tagline{font-size:14px;color:var(--text2);font-style:italic;margin-bottom:24px;line-height:1.55}
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.block{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.block.full{grid-column:1/-1}
+.block h3{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.block p{font-size:13px;line-height:1.75;color:var(--text2)}.block p+p{margin-top:8px}
+.math-pre{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--page-color);border-radius:0 6px 6px 0;padding:11px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.8;white-space:pre;overflow-x:auto;margin-top:10px}
+.code-pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 15px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.75;white-space:pre;overflow-x:auto;margin-top:10px}
+.concepts-dl{margin-top:6px}.concepts-dl dt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--page-color);margin-top:10px;margin-bottom:2px}.concepts-dl dt:first-child{margin-top:0}
+.concepts-dl dd{font-size:12.5px;color:var(--text2);line-height:1.6;padding-left:10px;border-left:2px solid var(--border)}
+.pitfall-list{list-style:none;margin-top:6px;display:flex;flex-direction:column;gap:6px}.pitfall-list li{font-size:12.5px;color:var(--text2);line-height:1.6;padding:7px 12px;border-radius:5px;background:rgba(240,117,96,.06);border-left:3px solid #f07560}.pitfall-list li strong{color:#f07560;font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;display:block;margin-bottom:2px}
+.see-also{margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}.see-also-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}.see-also a{font-size:11px;font-family:'IBM Plex Mono',monospace;padding:3px 9px;border-radius:100px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);text-decoration:none;transition:color .12s,border-color .12s}.see-also a:hover{color:var(--page-color);border-color:var(--page-color)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:820px){.sidebar{display:none}.main{margin-left:0;padding:24px 16px 40px}.blocks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a href="index.html" class="back-link">← Back to Index</a>
+  <div class="sb-title">Optimization</div>
+  <div class="sb-count">13 techniques</div>
+  <div class="toc-label">Topics</div>
+  <a class="toc-link" href="#gradient-descent">Gradient Descent</a>
+  <a class="toc-link" href="#adam">Adam / AdamW</a>
+  <a class="toc-link" href="#backprop">Backpropagation</a>
+  <a class="toc-link" href="#dropout">Dropout</a>
+  <a class="toc-link" href="#batch-norm">Batch Normalisation</a>
+  <a class="toc-link" href="#lr-schedule">LR Scheduling</a>
+  <a class="toc-link" href="#weight-init">Weight Initialisation</a>
+  <a class="toc-link" href="#gradient-clipping">Gradient Clipping</a>
+  <a class="toc-link" href="#mixed-precision">Mixed Precision</a>
+  <a class="toc-link" href="#label-smoothing">Label Smoothing</a>
+  <a class="toc-link" href="#data-augmentation">Data Augmentation</a>
+  <a class="toc-link" href="#early-stopping">Early Stopping</a>
+  <a class="toc-link" href="#warm-restarts">Warm Restarts (SGDR)</a>
+  <div class="sb-divider"></div>
+  <div class="theme-row" onclick="toggleTheme()">
+    <div class="t-track"><div class="t-thumb"></div></div>
+    <span class="t-lbl" id="themeLabel">Dark mode</span>
+  </div>
+</aside>
+<main class="main">
+<div class="page-hdr">
+  <h1>Optimization</h1>
+  <p>13 techniques · principle · math · key concepts · code · pitfalls</p>
+</div>
+
+<section class="algo-section" id="gradient-descent">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Gradient Descent Variants</h2>
+  <p class="algo-tagline">Move parameters in the direction of steepest descent — batch size and momentum variants trade noise for speed.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Gradient descent updates parameters θ by subtracting a fraction η (learning rate) of the gradient of the loss. <strong>Batch GD</strong> uses all data per update — exact gradient, slow per epoch, unscalable. <strong>SGD</strong> uses one sample — fast updates, very noisy. <strong>Mini-batch SGD</strong> uses B=32–256 samples — the practical standard. Noise in mini-batch gradients acts as implicit regularisation: it prevents convergence to sharp minima, which generalise poorly.</p>
+      <p><strong>Momentum</strong> accumulates a velocity vector in directions of persistent gradient, dampening oscillations in narrow valleys. <strong>NAG (Nesterov)</strong> evaluates the gradient at θ + μv (the lookahead position), enabling corrective updates that overshoot less.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">SGD:        θ ← θ − η·∇_B L(θ)
+Momentum:
+  v ← μv − η∇L(θ)
+  θ ← θ + v            (μ=0.9 typical)
+Nesterov:
+  v ← μv − η∇L(θ + μv)  (lookahead gradient)
+  θ ← θ + v
+Weight decay (L2 in update):
+  θ ← θ(1−ηλ) − η∇L(θ)
+Linear scaling rule (large-batch):
+  η_new = η_base × (B_new/B_base)
+  + 5-epoch linear LR warmup
+Cosine annealing: η_t = η_min + ½(η_max−η_min)(1+cos(πt/T))</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Learning Rate η</dt><dd>Most critical hyperparameter. Use LR finder (increase LR each batch; plot loss; pick value just before loss starts rising steeply).</dd>
+        <dt>Batch Size B</dt><dd>Larger B → stable gradients, needs larger LR (linear scaling rule). B > 8192 often hurts generalisation without special techniques (LARS, LAMB).</dd>
+        <dt>Gradient Noise</dt><dd>Mini-batch gradient is an unbiased estimator of the full gradient. Variance scales as 1/B. This noise helps escape saddle points and sharp minima.</dd>
+        <dt>Loss Landscape</dt><dd>Neural net loss is non-convex. SGD tends to find flat minima that generalise better. SAM (Sharpness-Aware Minimisation) explicitly seeks flat minima.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># SGD + Nesterov + OneCycleLR (often beats Adam on CV)</span>
+import torch.optim as optim
+
+optimizer = optim.SGD(model.parameters(), lr=0.01, momentum=0.9,
+                       weight_decay=1e-4, nesterov=True)
+scheduler = optim.lr_scheduler.OneCycleLR(
+    optimizer, max_lr=0.1,
+    epochs=epochs, steps_per_epoch=len(train_loader),
+    pct_start=0.3,          <span style="color:#4e5a6e"># 30% warmup then cosine anneal</span>
+    div_factor=25,          <span style="color:#4e5a6e"># start lr = max_lr/25</span>
+    final_div_factor=1e4    <span style="color:#4e5a6e"># end lr = start_lr/1e4</span>
+)
+for x, y in train_loader:
+    loss = criterion(model(x), y)
+    optimizer.zero_grad(); loss.backward()
+    optimizer.step(); scheduler.step()  <span style="color:#4e5a6e"># call per step, not per epoch</span></div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls</h3>
+      <ul class="pitfall-list">
+        <li><strong>Forgetting zero_grad()</strong>PyTorch accumulates gradients. Call optimizer.zero_grad() before every backward() call.</li>
+        <li><strong>Scheduler.step() timing</strong>OneCycleLR/CosineAnnealingLR step per iteration (inside batch loop); ReduceLROnPlateau steps per epoch after validation.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#adam">Adam</a><a href="#lr-schedule">LR Scheduling</a><a href="#warm-restarts">Warm Restarts</a><a href="#backprop">Backprop</a></div>
+</section>
+
+<section class="algo-section" id="adam">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Adam / AdamW</h2>
+  <p class="algo-tagline">Adaptive per-parameter learning rates via first and second gradient moment estimates — converges fast, default for most deep learning.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Adam maintains exponential moving averages of both the gradient mₜ (momentum) and squared gradient vₜ (per-parameter scale). Dividing by √vₜ adapts the effective learning rate: parameters with large consistent gradients get smaller steps; sparse/small-gradient parameters get larger relative steps. Bias correction (1−β^t) prevents the moments from being biased toward zero at early timesteps.</p>
+      <p><strong>AdamW</strong> fixes a bug in Adam's L2 regularisation: standard Adam applies weight decay to the gradient before adaptive scaling, which dilutes the penalty for high-gradient parameters. AdamW applies weight decay directly to the parameter update (decoupled), giving uniform regularisation strength regardless of gradient magnitude. Nearly universally preferred over Adam.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">mₜ = β₁mₜ₋₁ + (1−β₁)gₜ       (1st moment EMA)
+vₜ = β₂vₜ₋₁ + (1−β₂)gₜ²      (2nd moment EMA)
+m̂ₜ = mₜ/(1−β₁ᵗ)               (bias correction)
+v̂ₜ = vₜ/(1−β₂ᵗ)
+Adam:  θ ← θ − η·m̂ₜ/(√v̂ₜ+ε)
+AdamW: θ ← θ(1−ηλ) − η·m̂ₜ/(√v̂ₜ+ε)
+Defaults: β₁=0.9, β₂=0.999, ε=1e-8
+AdaFactor: factorised 2nd moment → 90% memory reduction
+Adan: Nesterov + Adam hybrid; strong for LLMs
+Adam-8bit (bitsandbytes): 8-bit quantised states → 4× less memory</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>β₁ (momentum)</dt><dd>EMA decay for gradient. β₁=0.9 → last ~10 steps. Increase to 0.95 for very noisy gradients.</dd>
+        <dt>β₂ (squared gradient)</dt><dd>EMA decay for squared gradient. β₂=0.999 → very slow adaptation. 0.95 for smaller datasets.</dd>
+        <dt>ε (epsilon)</dt><dd>Numerical stability term. Default 1e-8. Increase to 1e-6 for float16 training to prevent underflow.</dd>
+        <dt>Decoupled Weight Decay (AdamW)</dt><dd>λ typically 0.01–0.1. Stronger regularisation than standard Adam's weight_decay due to correct scaling.</dd>
+        <dt>Warm-up + AdamW</dt><dd>Standard recipe for transformers: linear LR warm-up for 1–10% of steps, then cosine decay. Prevents early instability when moment estimates are still noisy.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># AdamW + cosine LR schedule (standard transformer recipe)</span>
+import torch.optim as optim
+from transformers import get_cosine_schedule_with_warmup
+
+optimizer = optim.AdamW(model.parameters(), lr=3e-4,
+                         betas=(0.9, 0.999), eps=1e-8, weight_decay=0.01)
+
+total_steps = epochs * len(train_loader)
+scheduler = get_cosine_schedule_with_warmup(
+    optimizer,
+    num_warmup_steps=int(0.05 * total_steps),   <span style="color:#4e5a6e"># 5% warmup</span>
+    num_training_steps=total_steps
+)
+
+<span style="color:#4e5a6e"># For LLMs on limited VRAM: 8-bit Adam</span>
+<span style="color:#4e5a6e"># import bitsandbytes as bnb</span>
+<span style="color:#4e5a6e"># optimizer = bnb.optim.Adam8bit(model.parameters(), lr=1e-4)</span></div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls</h3>
+      <ul class="pitfall-list">
+        <li><strong>Adam without warmup for transformers</strong>Without LR warmup, early large updates corrupt pre-trained weights. Always use ≥100–1000 step warmup when fine-tuning.</li>
+        <li><strong>LR too high</strong>Adam is less sensitive to LR than SGD but 1e-3 can still diverge. Start with 3e-4 and halve if loss spikes.</li>
+        <li><strong>Using Adam (not AdamW) for regularised models</strong>Standard weight_decay in Adam is coupled to adaptive scaling — use AdamW always.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#gradient-descent">SGD</a><a href="#lr-schedule">LR Scheduling</a><a href="#warm-restarts">Warm Restarts</a></div>
+</section>
+
+<section class="algo-section" id="backprop">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Backpropagation</h2>
+  <p class="algo-tagline">Efficiently compute all partial derivatives of the loss w.r.t. every parameter via the chain rule — once backward, all gradients.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Backpropagation is the algorithm for computing ∂L/∂θ for every parameter θ in O(forward pass cost) time. The forward pass computes activations and stores them for each layer. The backward pass starts from ∂L/∂output = 1 and propagates gradients layer-by-layer using the chain rule: ∂L/∂xˡ = (∂L/∂hˡ)·(∂hˡ/∂xˡ), where ∂hˡ/∂xˡ is the local Jacobian of each layer.</p>
+      <p>Modern deep learning frameworks (PyTorch, JAX) build a <em>computation graph</em> during the forward pass. Each operation records its inputs and the function to compute its backward (VJP — vector-Jacobian product). The backward pass traverses this graph in reverse topological order. PyTorch's autograd tape is dynamic (eager); JAX's jit uses static compilation for XLA acceleration.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Chain rule: ∂L/∂θˡ = (∂L/∂hˡ)·(∂hˡ/∂θˡ)
+Layer gradients:
+  Linear:   ∂L/∂W = δˡ (hˡ⁻¹)ᵀ,  δˡ = ∂L/∂hˡ
+            ∂L/∂hˡ⁻¹ = Wᵀδˡ
+  ReLU:     ∂L/∂xˡ = δˡ ⊙ 𝟙[xˡ > 0]
+  Softmax+CE: δ = ŷ − y  (clean: predicted minus true)
+Memory: forward stores all activations → O(L) memory
+Gradient checkpointing: recompute activations in backward
+  → O(√L) memory, ~33% compute overhead
+Gradient accumulation: simulate large B by accumulating
+  gradients over k steps before optimizer.step()</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Computational Graph</dt><dd>DAG of operations from input to loss. Nodes = values, edges = operations. Backward traverses in reverse topological order.</dd>
+        <dt>Gradient Checkpointing</dt><dd>During forward, only save activations at checkpoint boundaries. Recompute intermediate activations during backward. Trades 33% compute for sqrt memory reduction.</dd>
+        <dt>Gradient Accumulation</dt><dd>Compute forward/backward on k mini-batches, accumulate gradients, then optimizer.step(). Simulates B×k batch size without memory overhead.</dd>
+        <dt>VJP (Vector-Jacobian Product)</dt><dd>The actual operation in backprop. Never materialises full Jacobian (n²); computes δᵀJ in O(n) via reverse-mode AD.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Gradient accumulation (simulates 4x larger batch)</span>
+ACCUM_STEPS = 4
+optimizer.zero_grad()
+for i, (x, y) in enumerate(train_loader):
+    loss = criterion(model(x), y) / ACCUM_STEPS   <span style="color:#4e5a6e"># scale loss</span>
+    loss.backward()                                 <span style="color:#4e5a6e"># accumulate grads</span>
+    if (i + 1) % ACCUM_STEPS == 0:
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        optimizer.step()
+        optimizer.zero_grad()
+
+<span style="color:#4e5a6e"># Gradient checkpointing (transformer layer)</span>
+<span style="color:#4e5a6e"># from torch.utils.checkpoint import checkpoint</span>
+<span style="color:#4e5a6e"># h = checkpoint(transformer_block, h)  # recomputes forward in backward</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#gradient-descent">SGD</a><a href="#gradient-clipping">Gradient Clipping</a><a href="#mixed-precision">Mixed Precision</a></div>
+</section>
+
+<section class="algo-section" id="dropout">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Dropout</h2>
+  <p class="algo-tagline">Randomly zero neurons during training — prevents co-adaptation and approximates ensembling exponentially many thinned networks.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>During each forward pass, dropout randomly sets each neuron to zero with probability p (typically 0.1–0.5). Remaining activations are scaled by 1/(1−p) to maintain expected value. This prevents neurons from co-adapting — a neuron cannot rely on specific other neurons being present, forcing it to learn more robust, redundant representations. At inference, dropout is disabled; the full network with scaled weights corresponds to the geometric mean of 2^N thinned networks.</p>
+      <p>Inverted dropout (implemented in PyTorch) scales activations during training rather than at test time, so inference code is unchanged. Variational Dropout uses the same mask across all timesteps in an RNN sequence. MC Dropout uses dropout at inference for Bayesian uncertainty estimates.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Training:   m_i ~ Bernoulli(1−p)
+  h_i' = m_i · h_i / (1−p)    (inverted dropout)
+Test:       h_i' = h_i          (no scaling needed)
+Expected value: E[h_i'] = (1-p)·h_i/(1-p) = h_i ✓
+Dropout rate p:
+  Input/embedding layers: 0.1–0.2
+  Hidden layers (MLP): 0.3–0.5
+  Transformer attention: 0.1
+  CNN: typically not used (BatchNorm is sufficient)
+MC Dropout (inference):
+  Run N forward passes with dropout active
+  var = (1/N)Σf(x)² − [(1/N)Σf(x)]²  (predictive variance)
+DropConnect: drop weights W rather than activations</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Dropout Rate p</dt><dd>Fraction of neurons dropped. High p → strong regularisation, high bias, slow training. Start with 0.3–0.5 for large models; 0.1 for transformers.</dd>
+        <dt>model.train() / model.eval()</dt><dd>PyTorch dropout is active only in train mode. Always call model.eval() before inference and model.train() before training resumes.</dd>
+        <dt>MC Dropout</dt><dd>Run K stochastic forward passes (dropout active) at inference. Mean = prediction, variance = epistemic uncertainty. Simple Bayesian approximation.</dd>
+        <dt>SpatialDropout2D</dt><dd>Drops entire channels (feature maps) in CNN layers, not individual activations. Better suited to convolutional architectures — preserves spatial correlation.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># MC Dropout for uncertainty at inference</span>
+import torch
+
+def mc_dropout_predict(model, x, n_samples=30):
+    model.train()  <span style="color:#4e5a6e"># keep dropout active</span>
+    with torch.no_grad():
+        preds = torch.stack([model(x) for _ in range(n_samples)])  <span style="color:#4e5a6e"># (S,B,C)</span>
+    mean = preds.mean(0)       <span style="color:#4e5a6e"># predictive mean</span>
+    variance = preds.var(0)    <span style="color:#4e5a6e"># epistemic uncertainty</span>
+    model.eval()
+    return mean, variance
+
+<span style="color:#4e5a6e"># Always wrap inference in eval()</span>
+model.eval()
+with torch.no_grad():
+    logits = model(x_test)     <span style="color:#4e5a6e"># dropout disabled — deterministic</span></div>
+    </div>
+    <div class="block">
+      <h3>Pitfalls</h3>
+      <ul class="pitfall-list">
+        <li><strong>Dropout + BatchNorm interact badly</strong>Applying dropout before BatchNorm introduces variance shift at test time. Place dropout after BN, or prefer LayerNorm in transformer-style architectures.</li>
+        <li><strong>Too high p slows convergence</strong>p=0.5 halves effective capacity per step. Use lower p (0.1–0.2) for small models or early training, higher for large overfitting models.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#batch-norm">Batch Normalisation</a><a href="evaluation.html#regularization">Regularisation</a></div>
+</section>
+
+<section class="algo-section" id="batch-norm">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Batch Normalisation</h2>
+  <p class="algo-tagline">Normalise layer inputs across the mini-batch — stabilises training, allows higher LR, and reduces sensitivity to weight initialisation.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Internal covariate shift — the change in layer input distributions as earlier parameters update — slows training. BatchNorm normalises each feature to zero mean and unit variance across the mini-batch, then applies learnable scale γ and shift β. This keeps activations in a stable range regardless of how earlier layers change, allowing much higher learning rates and faster convergence.</p>
+      <p>At inference, BN uses running statistics (exponential moving average of training batch statistics) rather than the current batch. <strong>LayerNorm</strong> normalises across features (not batch dimension) — essential for transformers and variable-length sequences where batch statistics are meaningless. <strong>InstanceNorm</strong> normalises per sample per channel — used in style transfer. <strong>GroupNorm</strong> divides channels into groups — robust to small batch sizes.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">BN training (per feature, over batch B):
+  μ_B = (1/B)Σᵢ xᵢ
+  σ²_B = (1/B)Σᵢ(xᵢ−μ_B)²
+  x̂ᵢ = (xᵢ−μ_B)/√(σ²_B+ε)
+  yᵢ = γx̂ᵢ + β             (γ,β learnable)
+BN inference: use running mean/var (EMA, momentum=0.1)
+  running_mean ← (1−m)·running_mean + m·μ_B
+LayerNorm: normalise over feature dim (not batch)
+  μ_L = (1/d)Σⱼ xⱼ,  σ²_L = (1/d)Σⱼ(xⱼ−μ_L)²
+Pre-LN (transformer): LayerNorm → Attn/FFN → + residual
+Post-LN (original):   Attn/FFN → + residual → LayerNorm</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Running Statistics</dt><dd>At test time, BN uses batch_mean × momentum + running_mean × (1-momentum). Initialise by running a few batches after training (eval mode inference warm-up).</dd>
+        <dt>Placement</dt><dd>Post-activation BN is original: Conv → BN → ReLU. Pre-activation (ResNet v2): BN → ReLU → Conv. Pre-activation allows cleaner skip connections.</dd>
+        <dt>BN vs LN choice</dt><dd>CNN: BatchNorm. Transformer/RNN: LayerNorm. Small batch (B<8): GroupNorm or LayerNorm. Style transfer: InstanceNorm.</dd>
+        <dt>Frozen BN (fine-tuning)</dt><dd>When fine-tuning on a very small dataset, freeze BN statistics from pretraining (bn.eval() during forward). Prevents statistics from adapting to the small batch.</dd>
+      </dl>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># BatchNorm in CNN, LayerNorm in Transformer</span>
+import torch.nn as nn
+
+<span style="color:#4e5a6e"># CNN: Conv → BN → ReLU</span>
+cnn_block = nn.Sequential(
+    nn.Conv2d(64, 128, 3, padding=1, bias=False),  <span style="color:#4e5a6e"># bias=False: BN absorbs it</span>
+    nn.BatchNorm2d(128),
+    nn.ReLU(inplace=True)
+)
+
+<span style="color:#4e5a6e"># Transformer: Pre-LN (modern)</span>
+class PreLNBlock(nn.Module):
+    def __init__(self, d):
+        super().__init__()
+        self.ln1 = nn.LayerNorm(d); self.attn = nn.MultiheadAttention(d, 8, batch_first=True)
+        self.ln2 = nn.LayerNorm(d); self.ff = nn.Sequential(nn.Linear(d,4*d),nn.GELU(),nn.Linear(4*d,d))
+    def forward(self, x):
+        x = x + self.attn(self.ln1(x), self.ln1(x), self.ln1(x))[0]
+        return x + self.ff(self.ln2(x))
+
+<span style="color:#4e5a6e"># Fine-tuning: freeze BN stats</span>
+<span style="color:#4e5a6e"># for m in model.modules():</span>
+<span style="color:#4e5a6e">#     if isinstance(m, nn.BatchNorm2d): m.eval()</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#dropout">Dropout</a><a href="#weight-init">Weight Init</a><a href="deep-learning.html#transformer">Transformer</a></div>
+</section>
+
+<section class="algo-section" id="lr-schedule">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Learning Rate Scheduling</h2>
+  <p class="algo-tagline">Vary the learning rate over training — high early for exploration, low late for fine convergence to a good minimum.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>A fixed learning rate is rarely optimal: large LR early in training covers the loss landscape quickly but overshoots later; small LR late in training allows precise convergence. Schedules adapt η over time. <strong>Step decay</strong>: multiply by γ every k epochs (simple, robust). <strong>Cosine annealing</strong>: smoothly decays from η_max to η_min following a cosine curve — widely used for image models. <strong>Warmup</strong>: linearly increase from 0 to η_max over the first N steps — essential for transformers where Adam moment estimates are noisy early.</p>
+      <p><strong>ReduceLROnPlateau</strong>: automatically halves LR when validation loss stops improving — a practical autopilot for mid-experiment intervention. <strong>OneCycleLR</strong> (Smith & Touvron): combine warmup + cosine decay in a single cycle; often achieves better results faster than traditional multi-epoch schedules.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Step decay:    η_t = η_0 × γ^⌊t/k⌋     (γ=0.1, k=30 epochs)
+Exp decay:     η_t = η_0 × γ^t
+Cosine anneal: η_t = η_min + ½(η_max−η_min)(1+cos(πt/T))
+Linear warmup: η_t = η_max × t/T_warmup  (for t ≤ T_warmup)
+OneCycleLR:    phase1 (pct_start): linear warmup to max_lr
+               phase2: cosine anneal to max_lr/div_factor
+Polynomial:    η_t = η_0(1 − t/T)^power
+ReduceLROnPlateau: if no improvement for patience epochs:
+               η ← η × factor (factor=0.5 typical)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Key schedules in PyTorch</span>
+import torch.optim as optim
+
+<span style="color:#4e5a6e"># 1. Cosine annealing with warm restarts (SGDR)</span>
+scheduler = optim.lr_scheduler.CosineAnnealingWarmRestarts(optimizer, T_0=10, T_mult=2)
+
+<span style="color:#4e5a6e"># 2. OneCycleLR (fast convergence, single long run)</span>
+scheduler = optim.lr_scheduler.OneCycleLR(
+    optimizer, max_lr=1e-3, total_steps=total_steps, pct_start=0.1
+)
+
+<span style="color:#4e5a6e"># 3. Cosine with warmup (transformer standard)</span>
+from transformers import get_cosine_schedule_with_warmup
+scheduler = get_cosine_schedule_with_warmup(
+    optimizer, num_warmup_steps=500, num_training_steps=total_steps
+)
+
+<span style="color:#4e5a6e"># 4. ReduceLROnPlateau (autopilot)</span>
+scheduler = optim.lr_scheduler.ReduceLROnPlateau(
+    optimizer, mode='min', factor=0.5, patience=5, verbose=True
+)
+<span style="color:#4e5a6e"># scheduler.step(val_loss)  # call per epoch with metric</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#warm-restarts">Warm Restarts</a><a href="#adam">Adam</a><a href="#gradient-descent">SGD</a></div>
+</section>
+
+<section class="algo-section" id="weight-init">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Weight Initialisation</h2>
+  <p class="algo-tagline">Set initial weights to keep activation variance stable across layers — bad init causes vanishing or exploding signals before training even starts.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>If weights are too large, activations explode through layers; too small, they vanish. Good initialisation maintains variance ≈ 1 throughout the network at the start of training. <strong>Glorot/Xavier</strong> (2010) sets variance = 2/(fan_in + fan_out), assuming linear or tanh activations. <strong>He/Kaiming</strong> (2015) sets variance = 2/fan_in, calibrated for ReLU (which zeros half its inputs, halving variance). Using Xavier with ReLU causes activations to halve at every layer — use He instead.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Glorot uniform:  W ~ U[−√(6/(fᵢₙ+fₒᵤₜ)), √(6/(fᵢₙ+fₒᵤₜ))]
+Glorot normal:   W ~ N(0, 2/(fᵢₙ+fₒᵤₜ))
+He uniform:      W ~ U[−√(6/fᵢₙ), √(6/fᵢₙ)]
+He normal:       W ~ N(0, 2/fᵢₙ)    ← use with ReLU
+Orthogonal:      W via QR decomposition; preserves gradient norms
+                 Good for RNNs and residual nets
+LSUV (Layer-sequential unit-variance): per-layer scaling
+  after init until activation std ≈ 1
+Bias: init to 0 (standard)
+      Forget gate bias in LSTM: init to 1 (remember by default)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Apply He init to all Linear/Conv layers</span>
+import torch.nn as nn
+
+def init_weights(module):
+    if isinstance(module, (nn.Linear, nn.Conv2d)):
+        nn.init.kaiming_normal_(module.weight, mode='fan_in', nonlinearity='relu')
+        if module.bias is not None:
+            nn.init.zeros_(module.bias)
+    elif isinstance(module, nn.Embedding):
+        nn.init.normal_(module.weight, mean=0, std=0.02)  <span style="color:#4e5a6e"># GPT-style</span>
+    elif isinstance(module, (nn.BatchNorm2d, nn.LayerNorm)):
+        nn.init.ones_(module.weight)   <span style="color:#4e5a6e"># γ = 1</span>
+        nn.init.zeros_(module.bias)    <span style="color:#4e5a6e"># β = 0</span>
+
+model.apply(init_weights)</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#batch-norm">Batch Norm</a><a href="#backprop">Backprop</a></div>
+</section>
+
+<section class="algo-section" id="gradient-clipping">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Gradient Clipping</h2>
+  <p class="algo-tagline">Cap the gradient norm before the update step — prevents exploding gradients from corrupting weights, essential for RNNs and transformers.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Exploding gradients occur when gradients accumulate multiplicatively through many layers or timesteps (BPTT), producing catastrophically large updates that destroy learned weights. <strong>Norm clipping</strong> rescales the entire gradient vector to a maximum L2 norm without changing its direction — the safest default. <strong>Value clipping</strong> clips each gradient component independently to [−c, c] — changes direction, rarely preferred.</p>
+      <p>Max norm = 1.0 is the standard for most applications; 5.0 for RNNs. Monitor the gradient norm before clipping as a diagnostic — if it frequently exceeds the threshold by >10×, the learning rate may be too high or the architecture unstable.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Gradient norm: ||g|| = √Σᵢ gᵢ²
+Norm clipping: if ||g|| > c:
+  g̃ ← g · c/||g||  (rescale, preserves direction)
+Value clipping: g̃ᵢ ← clip(gᵢ, −c, c)  (changes direction!)
+Combined (mixed precision):
+  scaler.unscale_(optimizer)          (unscale from fp16)
+  nn.utils.clip_grad_norm_(params, 1.0)
+  scaler.step(optimizer)
+  scaler.update()
+Global vs per-parameter: global norm clipping is standard
+  (clips all params jointly, preserving relative magnitudes)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Gradient clipping with monitoring</span>
+import torch, torch.nn as nn
+
+for batch in train_loader:
+    loss = compute_loss(model, batch)
+    optimizer.zero_grad()
+    loss.backward()
+
+    <span style="color:#4e5a6e"># Monitor gradient norm before clipping</span>
+    total_norm = nn.utils.get_total_norm(
+        [p.grad for p in model.parameters() if p.grad is not None])
+    
+    <span style="color:#4e5a6e"># Clip</span>
+    nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
+    optimizer.step()
+    
+    if total_norm > 10.0:   <span style="color:#4e5a6e"># log large norms as warning</span>
+        print(f"Large grad norm: {total_norm:.2f}")</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#backprop">Backprop</a><a href="#mixed-precision">Mixed Precision</a><a href="deep-learning.html#rnn-lstm">RNN/LSTM</a></div>
+</section>
+
+<section class="algo-section" id="mixed-precision">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Mixed Precision Training</h2>
+  <p class="algo-tagline">Store activations and gradients in float16 for 2× memory and speed, keep master weights in float32 for numerical stability.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Modern GPUs (V100, A100, H100) have dedicated float16/bfloat16 tensor cores delivering 2–4× throughput vs float32. Mixed precision (AMP) runs forward and backward in fp16, but stores the optimiser's master copy of weights in fp32. Gradients are computed in fp16, upcast to fp32 for the optimizer step, then the updated fp32 weights are downcast to fp16 for the next forward pass.</p>
+      <p><strong>Loss scaling</strong> prevents fp16 underflow: multiply the loss by a large scale factor S before backward (shifts small gradients above the fp16 minimum); unscale gradients before the optimiser step. Dynamic loss scaling automatically adjusts S upward if there are no infs/NaNs, and scales down if they appear. <strong>bfloat16</strong> (Google Brain Float) has the same dynamic range as fp32 with less precision than fp16 — no loss scaling needed; preferred for LLM training on A100/H100.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">float32: 1 sign + 8 exp + 23 mantissa = 32 bits
+float16: 1 sign + 5 exp + 10 mantissa = 16 bits  (range ≈ 6e-5 to 65504)
+bfloat16:1 sign + 8 exp + 7 mantissa = 16 bits  (same range as fp32!)
+Loss scaling:
+  scaled_loss = loss × S     (S = dynamic scale, starts at 2^16)
+  backward(scaled_loss)      (gradients in fp16 × S)
+  unscale: g_fp32 = g_fp16 / S
+  clip + optimizer.step()
+  if no inf/nan in grads: S ← S × 2 (every 2000 steps)
+  if inf/nan found:       S ← S / 2 (skip this step)
+Precision map:
+  Weights: fp32 (master), fp16 (forward copy)
+  Activations: fp16
+  Loss accumulation: fp32</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># PyTorch AMP with GradScaler</span>
+import torch
+from torch.cuda.amp import autocast, GradScaler
+
+scaler = GradScaler()  <span style="color:#4e5a6e"># manages dynamic loss scaling</span>
+
+for x, y in train_loader:
+    optimizer.zero_grad()
+    with autocast(dtype=torch.float16):    <span style="color:#4e5a6e"># forward in fp16</span>
+        output = model(x)
+        loss = criterion(output, y)
+    
+    scaler.scale(loss).backward()          <span style="color:#4e5a6e"># scaled backward</span>
+    scaler.unscale_(optimizer)             <span style="color:#4e5a6e"># unscale before clipping</span>
+    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    scaler.step(optimizer)                 <span style="color:#4e5a6e"># skip if inf/nan</span>
+    scaler.update()                        <span style="color:#4e5a6e"># adjust scale factor</span>
+
+<span style="color:#4e5a6e"># bfloat16 (A100+, no scaler needed)</span>
+<span style="color:#4e5a6e"># with autocast(dtype=torch.bfloat16): ...</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#gradient-clipping">Gradient Clipping</a><a href="#backprop">Backprop</a></div>
+</section>
+
+<section class="algo-section" id="label-smoothing">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Label Smoothing</h2>
+  <p class="algo-tagline">Replace hard one-hot targets with a soft distribution — prevents overconfidence and reduces calibration error.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Hard cross-entropy loss incentivises the model to push predicted probabilities toward 1.0 for the correct class and 0.0 for all others. This drives logits toward ±∞, causing overconfident, poorly calibrated predictions. Label smoothing replaces the one-hot target y with y_smooth = (1−ε)·y + ε/K, distributing a small probability ε uniformly across all K classes. This prevents the model from driving any logit to infinity and acts as a strong regulariser, improving both calibration and generalisation.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Hard targets:   y_hard ∈ {0,1}^K,  Σ yₖ = 1
+Smooth targets: y_smooth = (1−ε)·y_hard + ε/K
+  ε = smoothing factor (0.05–0.1 typical)
+Loss: L = −Σₖ y_smooth_k · log p_k
+  = (1−ε)·CE(p,y_hard) + ε·H(uniform, p)
+  (penalises confident wrong predictions more)
+Calibration effect:
+  Hard CE → logit gap max (confident)
+  LS → logit gap ≈ log((K-1)(1-ε)/ε)  (bounded)
+  Confidence of correct class at optimum:
+    p* = (1−ε) + ε/K < 1  (never fully certain)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Label smoothing in PyTorch (built-in since 1.10)</span>
+import torch.nn as nn
+
+criterion = nn.CrossEntropyLoss(label_smoothing=0.1)
+
+<span style="color:#4e5a6e"># Manual implementation for reference</span>
+def label_smooth_ce(logits, targets, epsilon=0.1, num_classes=None):
+    K = num_classes or logits.size(-1)
+    log_probs = nn.functional.log_softmax(logits, dim=-1)
+    smooth_loss = -log_probs.mean(dim=-1)              <span style="color:#4e5a6e"># uniform term</span>
+    hard_loss   = -log_probs.gather(-1, targets.unsqueeze(-1)).squeeze(-1)
+    return (1 - epsilon) * hard_loss + epsilon * smooth_loss</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#data-augmentation">Data Augmentation</a><a href="evaluation.html#class-imbalance">Class Imbalance</a><a href="stats.html#calibration">Calibration</a></div>
+</section>
+
+<section class="algo-section" id="data-augmentation">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Data Augmentation</h2>
+  <p class="algo-tagline">Apply random, label-preserving transformations to training data — artificially expand the dataset and inject invariances into the model.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Data augmentation increases effective training set size by applying random transformations that do not change the semantic label. For images: random crop, horizontal flip, colour jitter, rotation, Gaussian blur. These force the model to be invariant to the applied transformations — a cat remains a cat after flipping. Stronger augmentation (Cutout, Mixup, RandAugment, AugMix) provides larger regularisation at the cost of harder training signals.</p>
+      <p><strong>Mixup</strong>: blend two samples and their labels linearly — x̃ = λx_i + (1−λ)x_j, ỹ = λy_i + (1−λ)y_j. Forces the model to behave linearly between training examples. <strong>CutMix</strong>: paste a rectangular patch from one image onto another; label proportional to patch area. <strong>RandAugment</strong>: randomly select N augmentations from a pool and apply with magnitude M — single hyperparameter to tune.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Standard (image): crop, flip, jitter applied at each batch
+Mixup:  x̃ = λxᵢ + (1−λ)xⱼ,  λ ~ Beta(α,α)  (α=0.2–1.0)
+        ỹ = λyᵢ + (1−λ)yⱼ  (soft labels)
+CutMix: mix region area r ~ Beta(α,α)
+        x̃ = x with patch from xⱼ pasted; ỹ = λyᵢ + (1−λ)yⱼ
+RandAugment: choose N ops from {Identity, AutoContrast,
+  Equalize, Rotate, Solarize, Color, Posterize,
+  Contrast, Brightness, Sharpness, ShearX/Y, TranslateX/Y}
+  apply each at magnitude M (N=2, M=9 default)
+AugMix: chain k random augmentations; average 3 chains
+  Loss: L_CE + λ·JS(p(x), p(augmix(x)))  (Jensen-Shannon)</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># torchvision augmentation pipeline for ImageNet training</span>
+from torchvision import transforms
+import torch
+
+train_transform = transforms.Compose([
+    transforms.RandomResizedCrop(224, scale=(0.08, 1.0)),
+    transforms.RandomHorizontalFlip(),
+    transforms.ColorJitter(brightness=0.4, contrast=0.4, saturation=0.4, hue=0.1),
+    transforms.RandomGrayscale(p=0.2),
+    transforms.GaussianBlur(kernel_size=23, sigma=(0.1, 2.0)),
+    transforms.ToTensor(),
+    transforms.Normalize([0.485,0.456,0.406], [0.229,0.224,0.225]),
+    transforms.RandomErasing(p=0.25)  <span style="color:#4e5a6e"># Cutout</span>
+])
+
+<span style="color:#4e5a6e"># Mixup in training loop</span>
+def mixup_batch(x, y, alpha=0.2):
+    lam = torch.distributions.Beta(alpha, alpha).sample().item()
+    idx = torch.randperm(x.size(0))
+    mixed_x = lam * x + (1 - lam) * x[idx]
+    y_a, y_b = y, y[idx]
+    return mixed_x, y_a, y_b, lam
+
+<span style="color:#4e5a6e"># loss = lam * ce(pred, y_a) + (1-lam) * ce(pred, y_b)</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#label-smoothing">Label Smoothing</a><a href="evaluation.html#class-imbalance">Class Imbalance</a><a href="deep-learning.html#contrastive">Contrastive Learning</a></div>
+</section>
+
+<section class="algo-section" id="early-stopping">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Early Stopping</h2>
+  <p class="algo-tagline">Stop training when validation metric stops improving — the simplest and most effective regulariser for iterative training.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>As training progresses, the model initially improves on both training and validation sets. Beyond the "optimal epoch," training loss continues to decrease while validation loss starts rising — the model is memorising training data. Early stopping halts training at the validation optimum and restores the best checkpoint, providing a strong form of regularisation without any additional hyperparameters beyond <em>patience</em> (how many non-improving epochs to tolerate).</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Monitor: val_metric at each epoch (loss, AUC, F1, etc.)
+Condition: best_val not improved for `patience` epochs
+Action: stop training; restore best_epoch checkpoint
+Delta: min_delta = minimum meaningful improvement
+  (avoids stopping on noise; 1e-4 to 1e-3 typical)
+With gradient boosting (XGBoost/LightGBM):
+  early_stopping_rounds=50
+  eval_set=[(X_val, y_val)]
+  → stops after 50 rounds with no improvement
+  → best_iteration attribute gives optimal n_estimators</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Manual early stopping with checkpoint saving</span>
+import torch
+
+class EarlyStopping:
+    def __init__(self, patience=10, min_delta=1e-4, mode='min'):
+        self.patience = patience; self.min_delta = min_delta
+        self.mode = mode; self.best = float('inf') if mode == 'min' else -float('inf')
+        self.counter = 0; self.best_state = None
+    def __call__(self, metric, model):
+        improved = (metric < self.best - self.min_delta) if self.mode=='min' else (metric > self.best + self.min_delta)
+        if improved:
+            self.best = metric; self.counter = 0
+            self.best_state = {k: v.clone() for k, v in model.state_dict().items()}
+        else:
+            self.counter += 1
+        return self.counter >= self.patience  <span style="color:#4e5a6e"># True → stop</span>
+
+es = EarlyStopping(patience=10, mode='min')
+for epoch in range(1000):
+    val_loss = validate(model, val_loader)
+    if es(val_loss, model):
+        model.load_state_dict(es.best_state)  <span style="color:#4e5a6e"># restore best</span>
+        print(f"Stopped at epoch {epoch}"); break</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="evaluation.html#cross-validation">Cross-Validation</a><a href="evaluation.html#bias-variance">Bias-Variance</a></div>
+</section>
+
+<section class="algo-section" id="warm-restarts">
+  <div class="badge-row"><span class="cat-badge">Optimization</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Warm Restarts (SGDR)</h2>
+  <p class="algo-tagline">Periodically reset the learning rate to a high value — multiple cosine cycles allow escaping local minima and ensembling at cycle ends.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>SGDR (Stochastic Gradient Descent with Warm Restarts) runs multiple cosine annealing cycles. Each cycle starts from η_max (warm restart), decays to η_min, then restarts. Snapshots taken at cycle ends — local minima found at the bottom of each cycle — can be ensembled (Snapshot Ensemble) for free: one training run produces multiple good models.</p>
+      <p>T_mult > 1 doubles the cycle length after each restart, giving longer time for refinement as training progresses. Combined with weight averaging (SWA — Stochastic Weight Averaging), models at different points of the final cycle are averaged, producing a solution that generalises better than any single checkpoint.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Cosine annealing: η_t = η_min + ½(η_max−η_min)(1+cos(πT_cur/T_i))
+  T_i = cycle length, T_cur = steps since last restart
+Warm restart: when T_cur = T_i, reset T_cur ← 0
+T_mult: T_{i+1} = T_i × T_mult  (cycle length grows)
+  T_mult=1: equal cycles
+  T_mult=2: 1→2→4→8 epoch cycles
+SWA update rule:
+  θ_swa ← (θ_swa × n_models + θ_t) / (n_models + 1)
+  (running average of weights at cycle ends or every k steps)
+SWAG: SWA + diagonal Gaussian posterior over weights
+  → uncertainty quantification with almost no extra cost</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># SGDR + SWA (best of both: SGDR exploration + SWA smoothing)</span>
+import torch.optim as optim
+from torch.optim.swa_utils import AveragedModel, SWALR, update_bn
+
+optimizer = optim.SGD(model.parameters(), lr=0.05, momentum=0.9, weight_decay=1e-4)
+
+<span style="color:#4e5a6e"># SGDR schedule</span>
+scheduler = optim.lr_scheduler.CosineAnnealingWarmRestarts(
+    optimizer, T_0=10, T_mult=2, eta_min=1e-5
+)
+
+<span style="color:#4e5a6e"># SWA model averages weights from last 25% of training</span>
+swa_model = AveragedModel(model)
+swa_start_epoch = int(0.75 * total_epochs)
+
+for epoch in range(total_epochs):
+    train_one_epoch(model, optimizer, scheduler)
+    if epoch >= swa_start_epoch:
+        swa_model.update_parameters(model)
+
+<span style="color:#4e5a6e"># Recalculate BN statistics for averaged model</span>
+update_bn(train_loader, swa_model)
+print(f"SWA val accuracy: {evaluate(swa_model, val_loader):.4f}")</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#lr-schedule">LR Scheduling</a><a href="#gradient-descent">SGD</a><a href="evaluation.html#cross-validation">Cross-Validation</a></div>
+</section>
+
+</main>
+<script>
+function applyTheme(t){const l=t==='light';document.documentElement.classList.toggle('light',l);const el=document.getElementById('themeLabel');if(el)el.textContent=l?'Light mode':'Dark mode';}
+function toggleTheme(){const l=document.documentElement.classList.contains('light');const n=l?'dark':'light';localStorage.setItem('mldi-theme',n);applyTheme(n);}
+applyTheme(localStorage.getItem('mldi-theme')||'dark');
+const sections=document.querySelectorAll('.algo-section');
+const links=document.querySelectorAll('.toc-link');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));const a=document.querySelector('.toc-link[href="#'+e.target.id+'"]');if(a)a.classList.add('active');}});},{threshold:0.15,rootMargin:'-60px 0px -55% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>

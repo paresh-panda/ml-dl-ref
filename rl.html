@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reinforcement Learning — Deep Dive Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0f14;--bg2:#12161d;--bg3:#1a1f28;--bg4:#222836;--border:#2a3141;--text:#e2e8f0;--text2:#8892a4;--text3:#4e5a6e;--page-color:#e879a0}
+html.light{--bg:#f4f6f9;--bg2:#ffffff;--bg3:#edf0f5;--bg4:#e2e7ef;--border:#d0d8e8;--text:#1a2030;--text2:#4a5568;--text3:#9aa5b4}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;display:flex;min-height:100vh}
+.sidebar{width:252px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);padding:22px 14px 24px;position:fixed;top:0;left:0;bottom:0;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.back-link{display:inline-flex;align-items:center;gap:5px;font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);text-decoration:none;padding:6px 8px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);margin-bottom:16px;transition:color .15s}.back-link:hover{color:var(--text2)}
+.sb-title{font-family:'DM Serif Display',serif;font-size:18px;color:var(--text);margin-bottom:3px}
+.sb-count{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+.toc-label{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;padding-left:4px}
+.toc-link{display:block;font-size:12px;color:var(--text2);text-decoration:none;padding:5px 8px;border-radius:5px;margin-bottom:1px;transition:background .12s,color .12s;border-left:2px solid transparent}.toc-link:hover,.toc-link.active{background:var(--bg3);color:var(--text);border-left-color:var(--page-color)}
+.sb-divider{height:1px;background:var(--border);margin:12px 0}
+.theme-row{display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:auto;padding-top:12px}
+.t-track{position:relative;width:40px;height:22px;background:var(--bg4);border:1px solid var(--border);border-radius:100px;flex-shrink:0}.t-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--text3);transition:transform .2s,background .2s}
+html.light .t-track{background:#fce7f3;border-color:#f9a8d4}html.light .t-thumb{transform:translateX(18px);background:#c0186a}
+.t-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.main{margin-left:252px;flex:1;padding:44px 44px 80px}
+.page-hdr{margin-bottom:40px;padding-bottom:24px;border-bottom:1px solid var(--border)}
+.page-hdr h1{font-family:'DM Serif Display',serif;font-size:30px;color:var(--text);margin-bottom:6px}
+.page-hdr p{font-size:12px;color:var(--text3);font-family:'IBM Plex Mono',monospace}
+.algo-section{padding:36px 0;border-bottom:1px solid var(--border)}.algo-section:last-child{border-bottom:none}
+.badge-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cat-badge{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:3px;background:color-mix(in srgb,var(--page-color) 12%,transparent);color:var(--page-color);border:1px solid color-mix(in srgb,var(--page-color) 28%,transparent)}
+.diff-F{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#3ecf7e18;color:#3ecf7e;border:1px solid #3ecf7e33}
+.diff-I{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f5a74218;color:#f5a742;border:1px solid #f5a74233}
+.diff-A{font-family:'IBM Plex Mono',monospace;font-size:8px;padding:2px 7px;border-radius:3px;background:#f0756018;color:#f07560;border:1px solid #f0756033}
+.algo-title{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text);margin-bottom:6px}
+.algo-tagline{font-size:14px;color:var(--text2);font-style:italic;margin-bottom:24px;line-height:1.55}
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.block{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px 18px}.block.full{grid-column:1/-1}
+.block h3{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.block p{font-size:13px;line-height:1.75;color:var(--text2)}.block p+p{margin-top:8px}
+.math-pre{background:var(--bg);border:1px solid var(--border);border-left:3px solid var(--page-color);border-radius:0 6px 6px 0;padding:11px 14px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.8;white-space:pre;overflow-x:auto;margin-top:10px}
+.code-pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:13px 15px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--text);line-height:1.75;white-space:pre;overflow-x:auto;margin-top:10px}
+.concepts-dl{margin-top:6px}.concepts-dl dt{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--page-color);margin-top:10px;margin-bottom:2px}.concepts-dl dt:first-child{margin-top:0}
+.concepts-dl dd{font-size:12.5px;color:var(--text2);line-height:1.6;padding-left:10px;border-left:2px solid var(--border)}
+.see-also{margin-top:14px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}.see-also-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--text3)}.see-also a{font-size:11px;font-family:'IBM Plex Mono',monospace;padding:3px 9px;border-radius:100px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);text-decoration:none;transition:color .12s,border-color .12s}.see-also a:hover{color:var(--page-color);border-color:var(--page-color)}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+@media(max-width:820px){.sidebar{display:none}.main{margin-left:0;padding:24px 16px 40px}.blocks{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a href="index.html" class="back-link">← Back to Index</a>
+  <div class="sb-title">Reinforcement<br>Learning</div>
+  <div class="sb-count">10 algorithms</div>
+  <div class="toc-label">Algorithms</div>
+  <a class="toc-link" href="#mdp">MDP Framework</a>
+  <a class="toc-link" href="#q-learning">Q-Learning</a>
+  <a class="toc-link" href="#dqn">DQN</a>
+  <a class="toc-link" href="#policy-gradient">Policy Gradient</a>
+  <a class="toc-link" href="#actor-critic">Actor-Critic</a>
+  <a class="toc-link" href="#ppo">PPO</a>
+  <a class="toc-link" href="#bandit">Multi-armed Bandit</a>
+  <a class="toc-link" href="#mcts">MCTS</a>
+  <a class="toc-link" href="#model-based-rl">Model-based RL</a>
+  <a class="toc-link" href="#reward-shaping">Reward Shaping</a>
+  <div class="sb-divider"></div>
+  <div class="theme-row" onclick="toggleTheme()">
+    <div class="t-track"><div class="t-thumb"></div></div>
+    <span class="t-lbl" id="themeLabel">Dark mode</span>
+  </div>
+</aside>
+<main class="main">
+<div class="page-hdr">
+  <h1>Reinforcement Learning</h1>
+  <p>10 algorithms · principle · math · key concepts · code · pitfalls</p>
+</div>
+
+<section class="algo-section" id="mdp">
+  <div class="badge-row"><span class="cat-badge">RL</span><span class="diff-F">Foundational</span></div>
+  <h2 class="algo-title">Markov Decision Process (MDP)</h2>
+  <p class="algo-tagline">The mathematical framework for sequential decision-making — states, actions, transitions, and rewards define every RL problem.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>An MDP formalises the interaction between an agent and environment. At each timestep, the agent observes state s, takes action a, receives reward r, and transitions to next state s'. The Markov property states that the next state depends only on the current state and action, not on history. The agent's goal is to find a policy π(a|s) — a mapping from states to action probabilities — that maximises expected cumulative discounted reward.</p>
+      <p>The discount factor γ ∈ [0,1] controls how much future rewards are valued relative to immediate ones. γ=0: myopic (only immediate reward). γ=1: infinite horizon sum (no discounting). γ=0.99: standard for long-horizon tasks. The Bellman equation defines the recursive relationship between value functions, forming the basis of all dynamic programming and RL algorithms.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">MDP = (S, A, P, R, γ)
+  S: state space, A: action space
+  P(s'|s,a): transition probability
+  R(s,a,s'): reward function, γ: discount
+Policy: π(a|s) = P(action a | state s)
+Value functions:
+  V^π(s) = E_π[Σₜ γᵗ rₜ | s₀=s]   (state value)
+  Q^π(s,a) = E_π[Σₜ γᵗ rₜ | s₀=s, a₀=a]  (Q-value)
+Bellman expectation:
+  V^π(s) = Σₐ π(a|s)[R(s,a) + γΣ_{s'} P(s'|s,a)V^π(s')]
+Bellman optimality:
+  V*(s) = max_a [R(s,a) + γΣ_{s'} P(s'|s,a)V*(s')]
+  Q*(s,a) = R(s,a) + γΣ_{s'} P(s'|s,a) max_{a'} Q*(s',a')
+Optimal policy: π*(s) = argmax_a Q*(s,a)</div>
+    </div>
+    <div class="block">
+      <h3>Key Concepts</h3>
+      <dl class="concepts-dl">
+        <dt>Discount Factor γ</dt><dd>γ close to 1: values long-term rewards, harder to train. γ=0.95-0.99 typical. γ=1 only for finite-horizon episodic tasks.</dd>
+        <dt>Episode vs Continuing</dt><dd>Episodic: finite-length episodes with terminal state. Continuing: infinite horizon. Discount required for continuing tasks to keep sums finite.</dd>
+        <dt>Partial Observability (POMDP)</dt><dd>Agent observes o (observation) not full state s. POMDP adds observation model O(o|s,a). Requires memory (LSTM, belief state) to handle.</dd>
+        <dt>Exploration vs Exploitation</dt><dd>Agent must try new actions (explore) to discover better strategies while also using known good actions (exploit). Epsilon-greedy, UCB, Thompson Sampling address this tradeoff.</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#q-learning">Q-Learning</a><a href="#policy-gradient">Policy Gradient</a><a href="#bandit">Bandit</a></div>
+</section>
+
+<section class="algo-section" id="q-learning">
+  <div class="badge-row"><span class="cat-badge">RL</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Q-Learning</h2>
+  <p class="algo-tagline">Off-policy TD learning — update Q-values toward the Bellman target using bootstrap estimates, converging to Q* under mild conditions.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Q-Learning maintains a table Q(s,a) and updates it toward the TD target: R + γ·max_{a'} Q(s',a'). It is <em>off-policy</em>: the update uses the greedy max over Q even if the behaviour policy (ε-greedy) took a different action. This allows learning from any experience, including replayed data. Under tabular settings with sufficient exploration and decaying learning rate, Q converges to Q* regardless of the behaviour policy.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">TD target:  y = r + γ max_{a'} Q(s',a')
+TD error:   δ = y − Q(s,a)
+Update:     Q(s,a) ← Q(s,a) + α·δ
+ε-greedy: a = { argmax Q(s,a) w.p. 1−ε
+               { random action   w.p. ε
+SARSA (on-policy):  y = r + γ Q(s',a')  (a' from policy)
+Double Q-Learning: decouple action selection and evaluation
+  y = r + γ Q₂(s', argmax_{a'} Q₁(s',a'))
+  (reduces overestimation bias)
+Convergence conditions (tabular):
+  Σₜ αₜ = ∞, Σₜ αₜ² < ∞ (Robbins-Monro)
+  All (s,a) visited infinitely often</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Tabular Q-Learning on discrete env (FrozenLake)</span>
+import gymnasium as gym, numpy as np
+
+env = gym.make('FrozenLake-v1', is_slippery=True)
+Q = np.zeros((env.observation_space.n, env.action_space.n))
+alpha, gamma, eps = 0.1, 0.99, 0.1
+
+for episode in range(50000):
+    s, _ = env.reset()
+    done = False
+    while not done:
+        a = env.action_space.sample() if np.random.random() < eps else Q[s].argmax()
+        s2, r, terminated, truncated, _ = env.step(a)
+        done = terminated or truncated
+        Q[s,a] += alpha * (r + gamma * Q[s2].max() * (not done) - Q[s,a])
+        s = s2
+    eps = max(0.01, eps * 0.9999)  <span style="color:#4e5a6e"># decay epsilon</span>
+
+print(f"Policy: {Q.argmax(axis=1)}")  <span style="color:#4e5a6e"># greedy policy</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#mdp">MDP</a><a href="#dqn">DQN</a><a href="#actor-critic">Actor-Critic</a></div>
+</section>
+
+<section class="algo-section" id="dqn">
+  <div class="badge-row"><span class="cat-badge">RL</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">DQN — Deep Q-Network</h2>
+  <p class="algo-tagline">Replace the Q-table with a neural network — experience replay and target network stabilise the notoriously unstable function-approximation loop.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>DQN (Mnih et al., 2015) approximates Q*(s,a) with a neural network Q_θ(s,a). Two key stabilising innovations: (1) <strong>Experience replay</strong>: store (s,a,r,s') transitions in a buffer; sample mini-batches randomly, breaking temporal correlations that make NN training diverge. (2) <strong>Target network</strong>: a separate network Q_θ' whose weights are periodically copied from Q_θ; the TD target y = r + γ·max_{a'} Q_θ'(s',a') is frozen for several thousand steps, preventing oscillating targets.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Q-network: Q_θ(s,a) ≈ Q*(s,a)
+TD target: y = r + γ max_{a'} Q_θ'(s',a')
+Loss: L(θ) = E[(y − Q_θ(s,a))²]
+Replay buffer: D = {(sₜ,aₜ,rₜ,sₜ₊₁)}  size 10⁵−10⁶
+Target update: θ' ← θ  every C steps (hard copy)
+  or: θ' ← τθ + (1−τ)θ'  (soft update, τ=0.005)
+Double DQN: y = r + γ Q_θ'(s', argmax_{a'} Q_θ(s',a'))
+Dueling DQN: Q(s,a) = V(s) + A(s,a) − mean(A(s,·))
+  (V: state value; A: advantage; improves stability)
+Priority Replay: sample proportional to |TD error|^α</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># DQN with Stable-Baselines3 (production-grade)</span>
+from stable_baselines3 import DQN
+from stable_baselines3.common.env_util import make_vec_env
+
+env = make_vec_env('CartPole-v1', n_envs=1)
+model = DQN('MlpPolicy', env, verbose=1,
+             learning_rate=1e-4, buffer_size=100000,
+             learning_starts=1000, batch_size=64,
+             tau=0.005,              <span style="color:#4e5a6e"># soft target update</span>
+             gamma=0.99, train_freq=4,
+             target_update_interval=1000,
+             exploration_fraction=0.1, exploration_final_eps=0.05)
+model.learn(total_timesteps=100000)
+model.save("dqn_cartpole")
+
+<span style="color:#4e5a6e"># Evaluate</span>
+obs = env.reset()
+for _ in range(1000):
+    action, _ = model.predict(obs, deterministic=True)
+    obs, rew, done, info = env.step(action)</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#q-learning">Q-Learning</a><a href="#policy-gradient">Policy Gradient</a><a href="#ppo">PPO</a></div>
+</section>
+
+<section class="algo-section" id="policy-gradient">
+  <div class="badge-row"><span class="cat-badge">RL</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Policy Gradient</h2>
+  <p class="algo-tagline">Directly optimise the policy parameters by estimating the gradient of expected return — works for continuous actions and stochastic policies.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Instead of learning a value function and deriving a policy, policy gradient methods directly parameterise the policy π_θ(a|s) and compute ∂J/∂θ (gradient of expected return) using the REINFORCE identity. The key insight: even though environment dynamics P(s'|s,a) are unknown, the policy gradient can be computed using Monte Carlo samples of trajectories.</p>
+      <p>The log-probability trick: ∂J/∂θ = E[G_t · ∇ log π_θ(aₜ|sₜ)]. Actions that led to high return (G_t large) are made more probable; actions with low return are made less probable. High variance of G_t is the fundamental challenge. Baselines (subtracting V(s) from G_t) reduce variance without changing bias.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Objective: J(θ) = E_π[Σₜ γᵗ rₜ]
+Policy gradient theorem:
+  ∇_θ J(θ) = E_π[∇_θ log π_θ(a|s) · Q^π(s,a)]
+REINFORCE (Monte Carlo):
+  G_t = Σ_{k=t}^{T} γ^{k-t} rₖ  (return from t)
+  ∇_θ J ≈ (1/N) Σ_{i,t} ∇ log π_θ(aₜ|sₜ)·G_t
+Variance reduction with baseline b(s):
+  ∇_θ J ≈ Σ_t ∇ log π_θ(aₜ|sₜ)·(G_t − b(sₜ))
+  b(s) = V(s) → advantage A(s,a) = Q(s,a) − V(s)
+  E[b·∇ log π] = 0  (baseline doesn't bias gradient)
+Entropy bonus: H(π(·|s)) added to J → encourages exploration</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#actor-critic">Actor-Critic</a><a href="#ppo">PPO</a><a href="deep-learning.html#rlhf">RLHF</a></div>
+</section>
+
+<section class="algo-section" id="actor-critic">
+  <div class="badge-row"><span class="cat-badge">RL</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Actor-Critic</h2>
+  <p class="algo-tagline">Two networks: actor learns the policy, critic learns the value function — bootstrap reduces variance vs pure Monte Carlo returns.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Actor-Critic combines the policy gradient (actor) with a learned value function (critic). The critic estimates V(s) or Q(s,a) using TD learning — bootstrapping provides lower variance than full Monte Carlo returns. The actor uses the advantage A(s,a) = r + γV(s') − V(s) (TD residual) as the signal for its gradient update. The one-step TD advantage is unbiased only under the current policy and introduces some bias from the critic's approximation error, but the variance reduction usually makes it worthwhile.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Actor gradient:   ∇_θ J = E[∇_θ log π_θ(a|s)·A(s,a)]
+Advantage:        A(s,a) = r + γV_φ(s') − V_φ(s)   (1-step TD)
+Critic loss:      L(φ) = (r + γV_φ(s') − V_φ(s))²
+n-step return:    Aₙ(s,a) = Σₖ₌₀ⁿ γᵏrₜ₊ₖ + γⁿV(sₜ₊ₙ) − V(sₜ)
+GAE (Generalised Advantage Estimation):
+  A^GAE = Σₖ₌₀^∞ (γλ)ᵏ δₜ₊ₖ
+  δₜ = rₜ + γV(sₜ₊₁) − V(sₜ)   (TD residuals)
+  λ=0: 1-step TD (low var, high bias)
+  λ=1: Monte Carlo (low bias, high var)
+  λ=0.95 typical for PPO
+A3C: async parallel workers to decorrelate data</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># A2C with Stable-Baselines3</span>
+from stable_baselines3 import A2C
+
+model = A2C('MlpPolicy', 'CartPole-v1', verbose=0,
+             n_steps=5, gamma=0.99, learning_rate=7e-4,
+             gae_lambda=1.0, ent_coef=0.0, vf_coef=0.5)
+model.learn(total_timesteps=100000)
+
+<span style="color:#4e5a6e"># Minimal Actor-Critic from scratch</span>
+<span style="color:#4e5a6e"># actor_loss = -log_prob * advantage.detach()</span>
+<span style="color:#4e5a6e"># critic_loss = F.mse_loss(value, td_target.detach())</span>
+<span style="color:#4e5a6e"># loss = actor_loss + 0.5 * critic_loss - 0.01 * entropy</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#policy-gradient">Policy Gradient</a><a href="#ppo">PPO</a><a href="deep-learning.html#rlhf">RLHF</a></div>
+</section>
+
+<section class="algo-section" id="ppo">
+  <div class="badge-row"><span class="cat-badge">RL</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">PPO — Proximal Policy Optimisation</h2>
+  <p class="algo-tagline">Clip the policy update ratio to prevent large destructive steps — the practical workhorse of modern deep RL and RLHF.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Policy gradient methods suffer from a fundamental instability: large parameter updates can cause the policy to change dramatically, leading to a catastrophically bad policy that never recovers. PPO constrains the policy update using a clipped surrogate objective: if the new policy's action probability ratio r_t = π_θ/π_θ_old moves too far from 1.0 (outside [1−ε, 1+ε]), the gradient is zeroed. This prevents large updates without requiring expensive trust-region calculations (TRPO).</p>
+      <p>PPO collects N steps of experience (rollout buffer) with the current policy, then performs multiple gradient updates on those same transitions (typically 4-10 epochs of mini-batch SGD). The clipping ensures old data remains approximately valid for a few updates. PPO is the default algorithm for RLHF in GPT, InstructGPT, and most LLM alignment work.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Probability ratio: rₜ(θ) = π_θ(aₜ|sₜ) / π_θ_old(aₜ|sₜ)
+Clipped objective: L^CLIP = E[min(rₜ(θ)·Aₜ, clip(rₜ,1−ε,1+ε)·Aₜ)]
+  ε=0.1–0.2; prevents rₜ from moving too far from 1
+Full PPO loss:
+  L = L^CLIP − c₁·L^VF + c₂·H(π)
+  L^VF = (Vθ(s) − Vtarget)²  (critic loss)
+  H(π): entropy bonus (exploration)
+  c₁=0.5, c₂=0.01 typical
+Rollout: collect T steps; compute GAE advantages
+Training: K epochs of mini-batch gradient ascent on L
+PPO-RLHF KL constraint:
+  r + β·KL(π_θ||π_SFT) replaces clipping for LLM finetuning</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># PPO with Stable-Baselines3 (best default RL algorithm)</span>
+from stable_baselines3 import PPO
+from stable_baselines3.common.vec_env import make_vec_env
+
+env = make_vec_env('LunarLander-v2', n_envs=8)  <span style="color:#4e5a6e"># parallel envs</span>
+model = PPO('MlpPolicy', env, verbose=1,
+             n_steps=2048,         <span style="color:#4e5a6e"># rollout buffer per env</span>
+             batch_size=64,
+             n_epochs=10,          <span style="color:#4e5a6e"># gradient updates per rollout</span>
+             gamma=0.99,
+             gae_lambda=0.95,
+             clip_range=0.2,       <span style="color:#4e5a6e"># ε</span>
+             ent_coef=0.0,
+             learning_rate=3e-4)
+model.learn(total_timesteps=1_000_000)
+model.save("ppo_lunarlander")</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#actor-critic">Actor-Critic</a><a href="deep-learning.html#rlhf">RLHF</a><a href="#policy-gradient">Policy Gradient</a></div>
+</section>
+
+<section class="algo-section" id="bandit">
+  <div class="badge-row"><span class="cat-badge">RL</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Multi-armed Bandit</h2>
+  <p class="algo-tagline">Choose among K options repeatedly to maximise cumulative reward — pure exploration-exploitation tradeoff with no state transitions.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>The K-armed bandit models situations where you choose one of K actions at each step and receive a reward drawn from an unknown distribution. There is no state: each step is independent. The goal is to maximise cumulative reward by identifying the best arm quickly. ε-greedy exploits the current best arm 1−ε of the time and explores randomly ε of the time. UCB (Upper Confidence Bound) is more principled: choose the arm whose upper confidence interval is highest — "optimism in the face of uncertainty." Thompson Sampling maintains a Bayesian posterior over arm rewards and samples from it.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">K arms, each arm i has unknown mean μᵢ
+Goal: min regret = T·μ* − Σₜ rₜ  (μ* = best arm mean)
+ε-greedy: P(explore) = ε; P(exploit) = 1−ε
+UCB1: aₜ = argmax_i [μ̂ᵢ + c√(log t / Nᵢ(t))]
+  μ̂ᵢ: estimated mean, Nᵢ: number of pulls, c=√2
+  Theoretical regret: O(log T)  (optimal up to constant)
+Thompson Sampling (Bernoulli):
+  θᵢ ~ Beta(αᵢ, βᵢ)  (posterior)
+  aₜ = argmax_i θᵢ    (sample and pick best)
+  Update: αᵢ += rₜ, βᵢ += 1−rₜ
+Contextual Bandit: aₜ = argmax_i f_θ(context, i)
+  Linear: LinUCB — linear reward model + UCB exploration</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Thompson Sampling for Bernoulli bandit (A/B testing)</span>
+import numpy as np
+
+class ThompsonSampler:
+    def __init__(self, n_arms):
+        self.alpha = np.ones(n_arms)  <span style="color:#4e5a6e"># Beta prior successes</span>
+        self.beta  = np.ones(n_arms)  <span style="color:#4e5a6e"># Beta prior failures</span>
+    def select_arm(self):
+        samples = np.random.beta(self.alpha, self.beta)
+        return samples.argmax()
+    def update(self, arm, reward):  <span style="color:#4e5a6e"># reward ∈ {0,1}</span>
+        self.alpha[arm] += reward
+        self.beta[arm]  += 1 - reward
+
+<span style="color:#4e5a6e"># Simulate: true CTRs = [0.05, 0.08, 0.12, 0.06]</span>
+true_ctr = [0.05, 0.08, 0.12, 0.06]
+ts = ThompsonSampler(len(true_ctr))
+total_reward = 0
+for _ in range(10000):
+    arm = ts.select_arm()
+    reward = int(np.random.random() < true_ctr[arm])
+    ts.update(arm, reward)
+    total_reward += reward
+print(f"Best arm found: {ts.alpha.argmax()}, Total reward: {total_reward}")</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#mdp">MDP</a><a href="#q-learning">Q-Learning</a></div>
+</section>
+
+<section class="algo-section" id="mcts">
+  <div class="badge-row"><span class="cat-badge">RL</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">MCTS — Monte Carlo Tree Search</h2>
+  <p class="algo-tagline">Build a search tree via random rollouts — UCB1 balances exploring unexplored branches vs exploiting promising ones.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>MCTS iteratively builds a game tree through four phases per simulation: (1) <strong>Selection</strong>: traverse from root using UCT (UCB for trees) until a non-fully-expanded node is reached. (2) <strong>Expansion</strong>: add one child node for an unexplored action. (3) <strong>Simulation (rollout)</strong>: play out a random (or heuristic) game from the new node to a terminal state. (4) <strong>Backpropagation</strong>: update win counts and visit counts along the path from new node to root.</p>
+      <p>AlphaGo/AlphaZero replaces random rollouts with a neural network value head (replaces simulation) and uses a policy head to guide expansion. This hybrid gives dramatically more efficient search. MCTS scales with computation budget: more simulations = better estimates, making it naturally parallelisable.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">UCT (selection): argmax_a [Q(s,a)/N(s,a) + c√(ln N(s)/N(s,a))]
+  Q(s,a): sum of rollout returns through this edge
+  N(s,a): visit count of edge (s,a)
+  N(s): visit count of node s
+  c: exploration constant (√2 theoretically)
+PUCT (AlphaZero):
+  argmax_a [Q(s,a) + U(s,a)]
+  U(s,a) = cP(s,a)√N(s) / (1+N(s,a))
+  P(s,a): prior policy from neural net
+Backpropagation:
+  N(s,a) ← N(s,a) + 1
+  W(s,a) ← W(s,a) + v  (v = rollout value or NN value)
+  Q(s,a) = W(s,a)/N(s,a)</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#mdp">MDP</a><a href="#model-based-rl">Model-based RL</a></div>
+</section>
+
+<section class="algo-section" id="model-based-rl">
+  <div class="badge-row"><span class="cat-badge">RL</span><span class="diff-A">Advanced</span></div>
+  <h2 class="algo-title">Model-based RL</h2>
+  <p class="algo-tagline">Learn a world model of environment dynamics, then plan inside it — dramatically more sample-efficient than model-free methods.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Model-free RL (Q-learning, PPO) requires millions of environment interactions because it learns directly from raw experience. Model-based RL learns a dynamics model P̂(s'|s,a) from experience, then uses it for planning (imagined rollouts) or to augment real experience. Dyna-Q interleaves real experience with model-based rollouts: after every real step, perform k simulated steps using the learned model — dramatically improving sample efficiency.</p>
+      <p>Dreamer (Hafner et al.) learns a latent-space world model using a recurrent state space model (RSSM) and trains an actor-critic entirely inside the latent space — agent trains on imagined trajectories, only occasionally interacting with the real environment. Model-based RL is 10-1000× more sample-efficient than model-free but more complex and sensitive to model errors.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">World model: P̂(s',r | s,a)  (learned)
+Dyna-Q: after each real (s,a,r,s'):
+  Update Q(s,a) from real transition
+  Repeat k times:
+    Sample (s̃,ã) from memory
+    r̃, s̃' ← P̂(s̃,ã)
+    Update Q(s̃,ã) from imagined transition
+Model error amplification: after H steps:
+  true error ≈ model_error × (accumulated over H steps)
+  → use short rollouts (H=1-5) to limit compounding
+Dreamer RSSM:
+  hₜ = f_RNN(hₜ₋₁, zₜ₋₁, aₜ₋₁)  (deterministic path)
+  zₜ ~ q(zₜ|hₜ,oₜ)               (stochastic latent)
+  p̂(oₜ₊₁) = decoder(hₜ, zₜ)      (reconstruction)</div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#dqn">DQN</a><a href="#ppo">PPO</a><a href="#mcts">MCTS</a></div>
+</section>
+
+<section class="algo-section" id="reward-shaping">
+  <div class="badge-row"><span class="cat-badge">RL</span><span class="diff-I">Intermediate</span></div>
+  <h2 class="algo-title">Reward Shaping</h2>
+  <p class="algo-tagline">Add informative intermediate rewards to guide learning in sparse-reward environments — potential-based shaping preserves the optimal policy.</p>
+  <div class="blocks">
+    <div class="block">
+      <h3>Principle</h3>
+      <p>Sparse rewards (only +1 at goal) make learning extremely slow — the agent rarely discovers the positive reward signal by chance. Reward shaping adds dense intermediate rewards to guide the agent. The danger: a poorly designed shaping reward can change the optimal policy entirely (reward hacking). <strong>Potential-based shaping</strong> (Ng et al., 1999) proves that adding F(s,a,s') = γΦ(s') − Φ(s) (difference of a potential function) never changes the optimal policy, no matter what Φ is.</p>
+    </div>
+    <div class="block">
+      <h3>Mathematical Model</h3>
+      <div class="math-pre">Shaped reward: r'(s,a,s') = r(s,a,s') + F(s,a,s')
+Potential-based: F(s,a,s') = γΦ(s') − Φ(s)
+  Policy invariance: argmax_π J'(π) = argmax_π J(π)
+  (optimal policy unchanged for any Φ)
+Common potentials Φ:
+  Φ(s) = −distance_to_goal(s)     (dense guidance)
+  Φ(s) = curiosity_score(s)       (intrinsic motivation)
+  Φ(s) = log P(s)                 (entropy-based)
+Intrinsic motivation (curiosity):
+  r_int = ||f(s,a) − f̂(s,a)||²   (model prediction error)
+  Random Network Distillation (RND):
+    r_int = ||f_target(s) − f_pred(s)||²
+Hindsight Experience Replay (HER):
+  relabel failed trajectories with achieved_goal as target</div>
+    </div>
+    <div class="block full">
+      <h3>Python Quick Start</h3>
+      <div class="code-pre"><span style="color:#4e5a6e"># Hindsight Experience Replay with Stable-Baselines3</span>
+from stable_baselines3 import HerReplayBuffer, SAC
+import gymnasium as gym
+
+env = gym.make('FetchReach-v2')  <span style="color:#4e5a6e"># goal-conditioned env</span>
+model = SAC('MultiInputPolicy', env, verbose=1,
+             replay_buffer_class=HerReplayBuffer,
+             replay_buffer_kwargs=dict(
+                 goal_selection_strategy='future',  <span style="color:#4e5a6e"># relabel with future achieved goals</span>
+                 n_sampled_goal=4
+             ),
+             learning_rate=1e-3, buffer_size=1_000_000)
+model.learn(total_timesteps=200_000)
+
+<span style="color:#4e5a6e"># Potential-based shaping (manual)</span>
+<span style="color:#4e5a6e"># phi = lambda s: -np.linalg.norm(s[:3] - goal[:3])</span>
+<span style="color:#4e5a6e"># shaped_r = env_r + gamma * phi(s_next) - phi(s)</span></div>
+    </div>
+  </div>
+  <div class="see-also"><span class="see-also-lbl">See also:</span><a href="#mdp">MDP</a><a href="#ppo">PPO</a><a href="deep-learning.html#rlhf">RLHF</a></div>
+</section>
+
+</main>
+<script>
+function applyTheme(t){const l=t==='light';document.documentElement.classList.toggle('light',l);const el=document.getElementById('themeLabel');if(el)el.textContent=l?'Light mode':'Dark mode';}
+function toggleTheme(){const l=document.documentElement.classList.contains('light');const n=l?'dark':'light';localStorage.setItem('mldi-theme',n);applyTheme(n);}
+applyTheme(localStorage.getItem('mldi-theme')||'dark');
+const sections=document.querySelectorAll('.algo-section'),links=document.querySelectorAll('.toc-link');
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.remove('active'));const a=document.querySelector('.toc-link[href="#'+e.target.id+'"]');if(a)a.classList.add('active');}});},{threshold:0.15,rootMargin:'-60px 0px -55% 0px'});
+sections.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
